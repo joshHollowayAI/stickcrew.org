@@ -13,18 +13,11 @@ export function App() {
           </p>
         </section>
 
-        {/* Placeholder sections so the nav links have somewhere to go. */}
+        {/* Placeholder copy until the real About text is ready. */}
         <section id="about" className="mt-24 scroll-mt-20">
           <h2 className="text-2xl font-semibold tracking-tight">About</h2>
           <p className="mt-3 text-muted-foreground">
             More about Stick Crew is coming soon.
-          </p>
-        </section>
-
-        <section id="contact" className="mt-24 scroll-mt-20">
-          <h2 className="text-2xl font-semibold tracking-tight">Contact</h2>
-          <p className="mt-3 text-muted-foreground">
-            Contact details are coming soon.
           </p>
         </section>
       </main>
