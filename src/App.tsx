@@ -1,27 +1,30 @@
+import { useScrollEffects } from "@/components/crew/hooks"
+import { Peeker } from "@/components/peeker"
+import { About } from "@/components/sections/about"
+import { CrewSection } from "@/components/sections/crew-section"
+import { DanceFloor } from "@/components/sections/dance-floor"
+import { Hero } from "@/components/sections/hero"
+import { Parade } from "@/components/sections/parade"
+import { Scenes } from "@/components/sections/scenes"
 import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader } from "@/components/site-header"
 
 export function App() {
+  useScrollEffects()
+
   return (
     <div className="flex min-h-svh flex-col">
       <SiteHeader />
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-16">
-        <section id="top" className="scroll-mt-20">
-          <h1 className="text-4xl font-semibold tracking-tight">Stick Crew</h1>
-          <p className="mt-3 text-lg text-muted-foreground">
-            Welcome to stickcrew.org
-          </p>
-        </section>
-
-        {/* Placeholder copy until the real About text is ready. */}
-        <section id="about" className="mt-24 scroll-mt-20">
-          <h2 className="text-2xl font-semibold tracking-tight">About</h2>
-          <p className="mt-3 text-muted-foreground">
-            More about Stick Crew is coming soon.
-          </p>
-        </section>
+      <main className="flex-1">
+        <Hero />
+        <Parade />
+        <CrewSection />
+        <DanceFloor />
+        <Scenes />
+        <About />
       </main>
       <SiteFooter />
+      <Peeker />
     </div>
   )
 }

@@ -1,0 +1,2110 @@
+/*
+ * Stick figure rig.
+ *
+ * Each joint is an SVG group that rotates by a registered custom property.
+ * Registering them lets keyframes interpolate the angles smoothly, so every
+ * move below is just a set of poses. 0deg means "hanging straight down",
+ * positive is clockwise. bx/by are offsets in figure units.
+ */
+
+@property --ls { syntax: "<angle>"; inherits: true; initial-value: 0deg; }
+@property --le { syntax: "<angle>"; inherits: true; initial-value: 0deg; }
+@property --rs { syntax: "<angle>"; inherits: true; initial-value: 0deg; }
+@property --re { syntax: "<angle>"; inherits: true; initial-value: 0deg; }
+@property --lh { syntax: "<angle>"; inherits: true; initial-value: 0deg; }
+@property --lk { syntax: "<angle>"; inherits: true; initial-value: 0deg; }
+@property --rh { syntax: "<angle>"; inherits: true; initial-value: 0deg; }
+@property --rk { syntax: "<angle>"; inherits: true; initial-value: 0deg; }
+@property --tr { syntax: "<angle>"; inherits: true; initial-value: 0deg; }
+@property --hd { syntax: "<angle>"; inherits: true; initial-value: 0deg; }
+@property --br { syntax: "<angle>"; inherits: true; initial-value: 0deg; }
+@property --bx { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --by { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --sx { syntax: "<number>"; inherits: true; initial-value: 1; }
+@property --sy { syntax: "<number>"; inherits: true; initial-value: 1; }
+
+.sf-wrap {
+  position: relative;
+  aspect-ratio: 100 / 133;
+  flex-shrink: 0;
+}
+
+.sf-root {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.sf-flip {
+  transform: scaleX(-1);
+}
+
+.sf {
+  overflow: visible;
+  color: var(--c, currentColor);
+
+  /* rest pose */
+  --ls: 16deg;
+  --le: 6deg;
+  --rs: -16deg;
+  --re: -6deg;
+  --lh: 7deg;
+  --lk: -2deg;
+  --rh: -7deg;
+  --rk: 2deg;
+  --tr: 0deg;
+  --hd: 0deg;
+  --br: 0deg;
+  --bx: 0;
+  --by: 0;
+  --sx: 1;
+  --sy: 1;
+}
+
+.sf g,
+.sf .sf-torso,
+.sf .sf-shadow {
+  transform-box: view-box;
+}
+
+.sf-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sf-skull {
+  fill: var(--sf-skull, transparent);
+}
+
+.sf-fl {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sf-ff {
+  fill: currentColor;
+}
+
+.sf-far {
+  opacity: 0.55;
+}
+
+.sf-shadow {
+  fill: currentColor;
+  opacity: 0.14;
+  transform-origin: 50px 133px;
+  transform: scale(max(0.2, calc(1 + var(--by) / 80)));
+}
+
+/* ---------- joints ---------- */
+
+.sf-squash {
+  transform-origin: 50px 132px;
+  transform: scale(var(--sx), var(--sy));
+}
+.sf-body {
+  transform-origin: 50px 76px;
+  transform: translate(calc(var(--bx) * 1px), calc(var(--by) * 1px))
+    rotate(var(--br));
+}
+.sf-upper {
+  transform-origin: 50px 82px;
+  transform: rotate(var(--tr));
+}
+.sf-head {
+  transform-origin: 50px 35px;
+  transform: rotate(var(--hd));
+}
+.sf-arm-l {
+  transform-origin: 50px 42px;
+  transform: rotate(var(--ls));
+}
+.sf-fore-l {
+  transform-origin: 50px 62px;
+  transform: rotate(var(--le));
+}
+.sf-arm-r {
+  transform-origin: 50px 42px;
+  transform: rotate(var(--rs));
+}
+.sf-fore-r {
+  transform-origin: 50px 62px;
+  transform: rotate(var(--re));
+}
+.sf-leg-l {
+  transform-origin: 50px 82px;
+  transform: rotate(var(--lh));
+}
+.sf-shin-l {
+  transform-origin: 50px 106px;
+  transform: rotate(var(--lk));
+}
+.sf-leg-r {
+  transform-origin: 50px 82px;
+  transform: rotate(var(--rh));
+}
+.sf-shin-r {
+  transform-origin: 50px 106px;
+  transform: rotate(var(--rk));
+}
+.sf-torso {
+  transform-origin: 50px 58.5px;
+}
+
+/* ---------- face ---------- */
+
+.sf-eyes {
+  transform-origin: 50px 21px;
+  animation: sf-blink 4.6s infinite;
+  animation-delay: var(--blink, 0s);
+}
+@keyframes sf-blink {
+  0%,
+  93%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.1);
+  }
+}
+
+.sf-face-dizzy {
+  opacity: 0;
+}
+
+/* ---------- accessories and props ---------- */
+
+.sf-acc {
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+}
+.sf-acc-crown {
+  fill: oklch(0.86 0.17 90);
+}
+.sf-acc-headband line,
+.sf-acc-headband path {
+  fill: none;
+  stroke: oklch(0.63 0.23 25);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.sf-acc-headband path {
+  stroke-width: 3;
+}
+.sf-tails {
+  transform-origin: 40px 16px;
+  animation: sf-flap 0.28s ease-in-out infinite alternate;
+}
+@keyframes sf-flap {
+  from {
+    transform: rotate(-12deg);
+  }
+  to {
+    transform: rotate(14deg);
+  }
+}
+.sf-acc-propeller .sf-acc {
+  fill: oklch(0.85 0.16 95);
+}
+.sf-propeller {
+  fill: oklch(0.65 0.22 25);
+  stroke: currentColor;
+  stroke-width: 1.5;
+  transform-origin: 50px 2.5px;
+  animation: sf-prop-spin 0.3s linear infinite;
+}
+@keyframes sf-prop-spin {
+  0%,
+  100% {
+    transform: scaleX(1);
+  }
+  50% {
+    transform: scaleX(-1);
+  }
+}
+.sf-brim {
+  stroke: currentColor;
+  stroke-width: 4.5;
+  stroke-linecap: round;
+}
+.sf-acc-nightcap .sf-acc {
+  fill: oklch(0.8 0.09 260);
+}
+.sf-acc-nightcap {
+  transform-origin: 50px 12px;
+}
+.sf-pompom {
+  fill: oklch(0.98 0 0);
+  stroke: currentColor;
+  stroke-width: 1.8;
+  transform-origin: 66px 6px;
+  animation: sf-pompom 3s ease-in-out infinite;
+}
+@keyframes sf-pompom {
+  0%,
+  100% {
+    transform: rotate(-10deg);
+  }
+  50% {
+    transform: rotate(14deg);
+  }
+}
+.sf-antenna {
+  transform-origin: 50px 10px;
+  animation: sf-boing 1.1s ease-in-out infinite;
+}
+@keyframes sf-boing {
+  0%,
+  100% {
+    transform: rotate(-22deg);
+  }
+  50% {
+    transform: rotate(26deg);
+  }
+}
+.sf-acc-sweatband {
+  stroke: oklch(0.63 0.23 25);
+  stroke-width: 4.5;
+  stroke-linecap: round;
+}
+.sf-prop-dumbbell line {
+  stroke: currentColor;
+  stroke-width: 3;
+}
+.sf-prop-dumbbell rect {
+  fill: currentColor;
+}
+.sf-prop-hammer line,
+.sf-prop-roller line {
+  stroke: oklch(0.6 0.1 60);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+}
+.sf-prop-hammer rect {
+  fill: oklch(0.55 0.02 260);
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+.sf-prop-roller rect {
+  fill: oklch(0.72 0.19 350);
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+.sf-pole {
+  fill: none;
+  stroke: oklch(0.6 0.1 60);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+/* =====================================================================
+ * Ambient loops
+ * ===================================================================== */
+
+.sf[data-move="idle"] {
+  animation: sf-idle 3.2s ease-in-out infinite;
+}
+@keyframes sf-idle {
+  0%,
+  100% {
+    --sy: 1;
+    --sx: 1;
+    --hd: -3deg;
+  }
+  50% {
+    --sy: 1.025;
+    --sx: 0.985;
+    --hd: 4deg;
+    --ls: 21deg;
+    --rs: -21deg;
+    --le: 14deg;
+    --re: -14deg;
+  }
+}
+
+.sf[data-move="wave"] {
+  animation: sf-wave 1.3s ease-in-out infinite;
+}
+@keyframes sf-wave {
+  0%,
+  50%,
+  100% {
+    --rs: -125deg;
+    --re: -42deg;
+    --hd: 7deg;
+    --br: 1.5deg;
+  }
+  25%,
+  75% {
+    --rs: -120deg;
+    --re: 28deg;
+    --hd: 10deg;
+    --br: -1deg;
+  }
+}
+
+/* Side-on run, facing right. Forward for a leg is negative, for the torso positive. */
+.sf[data-move="run"] {
+  --tr: 14deg;
+  --hd: -10deg;
+  animation: sf-run 0.5s linear infinite;
+}
+@keyframes sf-run {
+  0%,
+  100% {
+    --lh: -42deg;
+    --lk: 12deg;
+    --rh: 38deg;
+    --rk: 45deg;
+    --ls: 50deg;
+    --le: -85deg;
+    --rs: -45deg;
+    --re: -95deg;
+    --by: 1;
+  }
+  25% {
+    --lh: 0deg;
+    --lk: 18deg;
+    --rh: -8deg;
+    --rk: 100deg;
+    --ls: 5deg;
+    --rs: 0deg;
+    --by: -4;
+  }
+  50% {
+    --lh: 38deg;
+    --lk: 45deg;
+    --rh: -42deg;
+    --rk: 12deg;
+    --ls: -45deg;
+    --le: -95deg;
+    --rs: 50deg;
+    --re: -85deg;
+    --by: 1;
+  }
+  75% {
+    --lh: -8deg;
+    --lk: 100deg;
+    --rh: 0deg;
+    --rk: 18deg;
+    --ls: 0deg;
+    --rs: 5deg;
+    --by: -4;
+  }
+}
+
+/* Walking is legs plus arm swing, so the sleepwalker can reuse just the legs. */
+.sf[data-move="walk"] {
+  --tr: 4deg;
+  --le: -20deg;
+  --re: -20deg;
+  animation:
+    sf-walk-legs 1s linear infinite,
+    sf-walk-arms 1s linear infinite;
+}
+.sf[data-move="sleepwalk"] {
+  --tr: 3deg;
+  --hd: 10deg;
+  --ls: -86deg;
+  --rs: -80deg;
+  --le: 4deg;
+  --re: 4deg;
+  animation: sf-walk-legs 1.4s linear infinite;
+}
+@keyframes sf-walk-legs {
+  0%,
+  100% {
+    --lh: -26deg;
+    --lk: 4deg;
+    --rh: 24deg;
+    --rk: 14deg;
+    --by: 1;
+  }
+  25% {
+    --lh: -4deg;
+    --lk: 8deg;
+    --rh: -8deg;
+    --rk: 55deg;
+    --by: -1;
+  }
+  50% {
+    --lh: 24deg;
+    --lk: 14deg;
+    --rh: -26deg;
+    --rk: 4deg;
+    --by: 1;
+  }
+  75% {
+    --lh: -8deg;
+    --lk: 55deg;
+    --rh: -4deg;
+    --rk: 8deg;
+    --by: -1;
+  }
+}
+@keyframes sf-walk-arms {
+  0%,
+  100% {
+    --ls: 24deg;
+    --rs: -24deg;
+  }
+  50% {
+    --ls: -24deg;
+    --rs: 24deg;
+  }
+}
+
+.sf[data-move="bounce"] {
+  animation: sf-bounce 0.9s infinite;
+}
+@keyframes sf-bounce {
+  0%,
+  100% {
+    --by: 7;
+    --sx: 1.12;
+    --sy: 0.88;
+    --lh: 32deg;
+    --lk: -58deg;
+    --rh: -32deg;
+    --rk: 58deg;
+    --ls: 42deg;
+    --le: 40deg;
+    --rs: -42deg;
+    --re: -40deg;
+    animation-timing-function: cubic-bezier(0.3, 0.6, 0.5, 1);
+  }
+  16% {
+    --by: -12;
+    --sx: 0.9;
+    --sy: 1.12;
+    --lh: 4deg;
+    --lk: 0deg;
+    --rh: -4deg;
+    --rk: 0deg;
+    --ls: 140deg;
+    --le: 0deg;
+    --rs: -140deg;
+    --re: 0deg;
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1);
+  }
+  50% {
+    --by: -50;
+    --sx: 1;
+    --sy: 1;
+    --lh: 28deg;
+    --lk: -70deg;
+    --rh: -28deg;
+    --rk: 70deg;
+    --ls: 130deg;
+    --le: -30deg;
+    --rs: -130deg;
+    --re: 30deg;
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4);
+  }
+  84% {
+    --by: -8;
+    --sx: 0.93;
+    --sy: 1.08;
+    --lh: 6deg;
+    --lk: 0deg;
+    --rh: -6deg;
+    --rk: 0deg;
+    --ls: 135deg;
+    --le: 0deg;
+    --rs: -135deg;
+    --re: 0deg;
+    animation-timing-function: ease-out;
+  }
+}
+
+.sf[data-move="groove"] {
+  animation: sf-groove 1s ease-in-out infinite;
+}
+@keyframes sf-groove {
+  0%,
+  100% {
+    --bx: -3;
+    --br: -5deg;
+    --by: 2.5;
+    --tr: -4deg;
+    --hd: -9deg;
+    --ls: 120deg;
+    --le: 50deg;
+    --rs: -35deg;
+    --re: -70deg;
+    --lh: 14deg;
+    --lk: -18deg;
+    --rh: -3deg;
+    --rk: 6deg;
+  }
+  25%,
+  75% {
+    --by: -1.5;
+  }
+  50% {
+    --bx: 3;
+    --br: 5deg;
+    --by: 2.5;
+    --tr: 4deg;
+    --hd: 9deg;
+    --ls: 35deg;
+    --le: 70deg;
+    --rs: -120deg;
+    --re: -50deg;
+    --lh: 3deg;
+    --lk: -6deg;
+    --rh: -14deg;
+    --rk: 18deg;
+  }
+}
+
+/* Mostly still, then a burst of jitter with an RGB split. */
+.sf[data-move="glitch"] {
+  animation: sf-glitch 2.4s steps(1, end) infinite;
+}
+@keyframes sf-glitch {
+  0%,
+  29%,
+  39%,
+  69%,
+  77%,
+  100% {
+    --bx: 0;
+    --by: 0;
+    --br: 0deg;
+    --hd: 0deg;
+    --ls: 16deg;
+    --rs: -16deg;
+    --le: 6deg;
+    --re: -6deg;
+    --lh: 7deg;
+    --rh: -7deg;
+    --sx: 1;
+    --sy: 1;
+    filter: drop-shadow(0 0 0 transparent) drop-shadow(0 0 0 transparent);
+  }
+  30% {
+    --bx: -5;
+    --br: 7deg;
+    --ls: 95deg;
+    --rs: -30deg;
+    --hd: -18deg;
+    filter: drop-shadow(3px 0 0 #ff2a6d) drop-shadow(-3px 0 0 #05d9e8);
+  }
+  32% {
+    --bx: 6;
+    --br: -9deg;
+    --ls: 20deg;
+    --rs: -120deg;
+    --lh: 35deg;
+    --hd: 14deg;
+    filter: drop-shadow(-4px 1px 0 #ff2a6d) drop-shadow(4px -1px 0 #05d9e8);
+  }
+  34% {
+    --bx: -2;
+    --by: -7;
+    --br: 3deg;
+    --le: 100deg;
+    --re: -90deg;
+    --sx: 1.25;
+    --sy: 0.8;
+    filter: drop-shadow(3px 0 0 #ff2a6d) drop-shadow(-3px 0 0 #05d9e8);
+  }
+  36% {
+    --bx: 4;
+    --by: 0;
+    --hd: -25deg;
+    --sx: 0.8;
+    --sy: 1.2;
+    --rh: -45deg;
+    filter: drop-shadow(-4px 1px 0 #ff2a6d) drop-shadow(4px -1px 0 #05d9e8);
+  }
+  70% {
+    --bx: 3;
+    --br: -6deg;
+    --rs: -150deg;
+    --ls: 60deg;
+    filter: drop-shadow(3px 0 0 #ff2a6d) drop-shadow(-3px 0 0 #05d9e8);
+  }
+  72% {
+    --bx: -4;
+    --br: 10deg;
+    --hd: 20deg;
+    --lh: -30deg;
+    filter: drop-shadow(-4px 1px 0 #ff2a6d) drop-shadow(4px -1px 0 #05d9e8);
+  }
+  74% {
+    --bx: 1;
+    --sx: 1.15;
+    --sy: 0.9;
+    --le: -80deg;
+    filter: drop-shadow(3px 0 0 #ff2a6d) drop-shadow(-3px 0 0 #05d9e8);
+  }
+}
+
+/* Nodding off while standing up, then snapping awake for a moment. */
+.sf[data-move="sleep"] {
+  --ls: 6deg;
+  --rs: -6deg;
+  --le: 2deg;
+  --re: -2deg;
+  --lk: -6deg;
+  --rk: 6deg;
+  animation: sf-sleep 4s infinite;
+}
+@keyframes sf-sleep {
+  0%,
+  100% {
+    --hd: 12deg;
+    --tr: 2deg;
+    animation-timing-function: ease-in-out;
+  }
+  52% {
+    --hd: 46deg;
+    --tr: 9deg;
+    --br: 2deg;
+    --sy: 0.975;
+    animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.3);
+  }
+  60% {
+    --hd: -8deg;
+    --tr: -3deg;
+    --br: 0deg;
+    --sy: 1;
+    animation-timing-function: ease-in-out;
+  }
+  70% {
+    --hd: 6deg;
+    --tr: 0deg;
+  }
+}
+
+/* The inflatable tube man outside the car dealership. */
+.sf[data-move="noodle"] {
+  animation: sf-noodle 1.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+@keyframes sf-noodle {
+  0%,
+  100% {
+    --ls: 140deg;
+    --le: -60deg;
+    --rs: -40deg;
+    --re: 75deg;
+    --tr: -12deg;
+    --hd: 16deg;
+    --lh: 12deg;
+    --lk: -20deg;
+    --rh: -2deg;
+    --rk: 8deg;
+  }
+  16.6% {
+    --ls: 75deg;
+    --le: 95deg;
+    --rs: -140deg;
+    --re: -45deg;
+    --tr: 8deg;
+    --hd: -12deg;
+  }
+  33.3% {
+    --ls: 150deg;
+    --le: 45deg;
+    --rs: -95deg;
+    --re: 105deg;
+    --tr: -15deg;
+    --hd: 22deg;
+    --lh: 2deg;
+    --lk: -6deg;
+    --rh: -12deg;
+    --rk: 20deg;
+  }
+  50% {
+    --ls: 40deg;
+    --le: -105deg;
+    --rs: -150deg;
+    --re: 60deg;
+    --tr: 13deg;
+    --hd: -20deg;
+  }
+  66.6% {
+    --ls: 125deg;
+    --le: 110deg;
+    --rs: -60deg;
+    --re: -100deg;
+    --tr: -7deg;
+    --hd: 9deg;
+    --lh: 12deg;
+    --lk: -20deg;
+    --rh: -2deg;
+    --rk: 8deg;
+  }
+  83.3% {
+    --ls: 145deg;
+    --le: -35deg;
+    --rs: -130deg;
+    --re: -85deg;
+    --tr: 15deg;
+    --hd: -15deg;
+  }
+}
+
+.sf[data-move="curl"] {
+  --ls: 14deg;
+  --rs: -14deg;
+  animation: sf-curl 1.6s ease-in-out infinite;
+}
+@keyframes sf-curl {
+  0%,
+  50%,
+  100% {
+    --le: 4deg;
+    --re: -4deg;
+    --by: 0;
+  }
+  25% {
+    --le: 150deg;
+    --ls: 22deg;
+    --br: -2deg;
+    --by: 1;
+  }
+  75% {
+    --re: -150deg;
+    --rs: -22deg;
+    --br: 2deg;
+    --by: 1;
+  }
+}
+
+/* =====================================================================
+ * Dance floor (all loop lengths divide 2s so the crew stays on the beat)
+ * ===================================================================== */
+
+.sf[data-move="disco"] {
+  animation: sf-disco 1s cubic-bezier(0.7, 0, 0.3, 1) infinite;
+}
+@keyframes sf-disco {
+  0%,
+  100% {
+    --rs: -135deg;
+    --re: 0deg;
+    --ls: 38deg;
+    --le: -105deg;
+    --bx: 3;
+    --br: 4deg;
+    --hd: -10deg;
+    --rh: -16deg;
+    --rk: 4deg;
+    --lh: 3deg;
+  }
+  50% {
+    --rs: 38deg;
+    --re: 0deg;
+    --ls: 38deg;
+    --le: -105deg;
+    --bx: -2;
+    --br: -3deg;
+    --hd: 8deg;
+    --rh: -5deg;
+    --rk: 2deg;
+    --lh: 10deg;
+  }
+}
+
+.sf[data-move="robot"] {
+  animation: sf-robot 2s cubic-bezier(0.85, 0, 0.15, 1) infinite;
+}
+@keyframes sf-robot {
+  0%,
+  100% {
+    --ls: 90deg;
+    --le: 90deg;
+    --rs: -90deg;
+    --re: 90deg;
+    --hd: 0deg;
+    --by: 0;
+    --lh: 7deg;
+    --lk: -2deg;
+    --rh: -7deg;
+    --rk: 2deg;
+  }
+  25% {
+    --ls: 90deg;
+    --le: -90deg;
+    --rs: -90deg;
+    --re: -90deg;
+    --hd: 16deg;
+  }
+  50% {
+    --ls: 20deg;
+    --le: -95deg;
+    --rs: -20deg;
+    --re: 95deg;
+    --hd: 0deg;
+    --by: 3;
+    --lh: 14deg;
+    --lk: -20deg;
+    --rh: -14deg;
+    --rk: 20deg;
+  }
+  75% {
+    --ls: 150deg;
+    --le: 0deg;
+    --rs: -20deg;
+    --re: 95deg;
+    --hd: -16deg;
+    --by: 0;
+    --lh: 7deg;
+    --lk: -2deg;
+    --rh: -7deg;
+    --rk: 2deg;
+  }
+}
+
+.sf[data-move="floss"] {
+  --le: 0deg;
+  --re: 0deg;
+  animation: sf-floss 1s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+@keyframes sf-floss {
+  0%,
+  50%,
+  100% {
+    --ls: 42deg;
+    --rs: 22deg;
+    --bx: 4;
+    --br: -4deg;
+    --lk: -2deg;
+    --rk: 12deg;
+  }
+  25%,
+  75% {
+    --ls: -22deg;
+    --rs: -42deg;
+    --bx: -4;
+    --br: 4deg;
+    --lk: -12deg;
+    --rk: 2deg;
+  }
+}
+
+.sf[data-move="jump"] {
+  animation: sf-jump 0.5s infinite;
+}
+@keyframes sf-jump {
+  0%,
+  100% {
+    --by: 3;
+    --lh: 14deg;
+    --lk: -22deg;
+    --rh: -14deg;
+    --rk: 22deg;
+    --ls: 130deg;
+    --rs: -130deg;
+    --le: 10deg;
+    --re: -10deg;
+    animation-timing-function: ease-out;
+  }
+  42% {
+    --by: -18;
+    --lh: 6deg;
+    --lk: -6deg;
+    --rh: -6deg;
+    --rk: 6deg;
+    --ls: 145deg;
+    --rs: -145deg;
+    --sy: 1.04;
+    --sx: 0.97;
+    animation-timing-function: ease-in;
+  }
+  84% {
+    --by: 0;
+    --sy: 1;
+    --sx: 1;
+  }
+}
+
+.sf[data-move="stadium"] {
+  animation: sf-stadium 2s ease-in-out infinite;
+}
+@keyframes sf-stadium {
+  0%,
+  45%,
+  100% {
+    --ls: 16deg;
+    --rs: -16deg;
+    --le: 6deg;
+    --re: -6deg;
+    --by: 0;
+    --sy: 1;
+  }
+  15% {
+    --ls: 145deg;
+    --rs: -145deg;
+    --le: 15deg;
+    --re: -15deg;
+    --by: -10;
+    --sy: 1.05;
+  }
+  30% {
+    --ls: 120deg;
+    --rs: -120deg;
+    --by: 0;
+    --sy: 1;
+  }
+}
+
+/* =====================================================================
+ * Scene loops
+ * ===================================================================== */
+
+/* Sitting on a ledge, side-on, legs kicking. */
+.sf[data-move="sit"] {
+  --lh: -84deg;
+  --rh: -78deg;
+  --ls: 22deg;
+  --rs: 30deg;
+  --le: -8deg;
+  --re: -8deg;
+  --tr: -6deg;
+  animation: sf-sit 1.6s ease-in-out infinite;
+}
+@keyframes sf-sit {
+  0%,
+  100% {
+    --lk: 60deg;
+    --rk: 100deg;
+    --hd: -6deg;
+  }
+  50% {
+    --lk: 100deg;
+    --rk: 60deg;
+    --hd: 6deg;
+  }
+}
+
+/* Hanging from both hands in a Y. The page swings the figure like a pendulum. */
+.sf[data-move="hang"] {
+  --ls: 145deg;
+  --rs: -145deg;
+  --le: 0deg;
+  --re: 0deg;
+  animation: sf-hang 2.4s ease-in-out infinite;
+}
+@keyframes sf-hang {
+  0%,
+  100% {
+    --lh: 22deg;
+    --lk: -40deg;
+    --rh: -4deg;
+    --rk: 10deg;
+    --hd: -8deg;
+  }
+  50% {
+    --lh: 4deg;
+    --lk: -8deg;
+    --rh: -24deg;
+    --rk: 42deg;
+    --hd: 8deg;
+  }
+}
+
+.sf[data-move="strain"] {
+  animation: sf-strain 0.22s linear infinite alternate;
+}
+@keyframes sf-strain {
+  from {
+    --bx: -0.5;
+    --hd: -5deg;
+  }
+  to {
+    --bx: 0.5;
+    --hd: 1deg;
+  }
+}
+
+.sf[data-move="turn"] {
+  animation: sf-turn 0.9s ease-in-out infinite;
+}
+@keyframes sf-turn {
+  0%,
+  100% {
+    --le: -8deg;
+    --re: -8deg;
+    --by: 0.5;
+  }
+  50% {
+    --le: 8deg;
+    --re: 8deg;
+    --by: -0.5;
+  }
+}
+
+/* Synced with the rope in scenes.css: the rope passes under at 0%. */
+.sf[data-move="jumprope"] {
+  --ls: 40deg;
+  --le: 50deg;
+  --rs: -40deg;
+  --re: -50deg;
+  animation: sf-jumprope 0.9s infinite;
+}
+@keyframes sf-jumprope {
+  0%,
+  100% {
+    --by: -16;
+    --lh: 10deg;
+    --lk: -24deg;
+    --rh: -10deg;
+    --rk: 24deg;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5);
+  }
+  20% {
+    --by: 2;
+    --lh: 14deg;
+    --lk: -26deg;
+    --rh: -14deg;
+    --rk: 26deg;
+    --sx: 1.05;
+    --sy: 0.95;
+    animation-timing-function: ease-out;
+  }
+  36%,
+  70% {
+    --by: 0;
+    --lh: 7deg;
+    --lk: -2deg;
+    --rh: -7deg;
+    --rk: 2deg;
+    --sx: 1;
+    --sy: 1;
+  }
+  80% {
+    --by: 2;
+    --lh: 12deg;
+    --lk: -18deg;
+    --rh: -12deg;
+    --rk: 18deg;
+    animation-timing-function: cubic-bezier(0.1, 0.5, 0.5, 1);
+  }
+}
+
+/* Down: knees up, feet pushing off the ground. Up: legs out, arms in the air. */
+.sf[data-move="seesaw"] {
+  animation: sf-seesaw 3s ease-in-out infinite;
+}
+@keyframes sf-seesaw {
+  0%,
+  100% {
+    --lh: -108deg;
+    --lk: 118deg;
+    --rh: -100deg;
+    --rk: 110deg;
+    --ls: -60deg;
+    --le: 0deg;
+    --rs: -55deg;
+    --re: 0deg;
+    --hd: 4deg;
+    --tr: 4deg;
+  }
+  50% {
+    --lh: -95deg;
+    --lk: 40deg;
+    --rh: -88deg;
+    --rk: 50deg;
+    --ls: -135deg;
+    --le: -10deg;
+    --rs: -125deg;
+    --re: 10deg;
+    --hd: -12deg;
+    --tr: -6deg;
+  }
+}
+
+/* Overhead swing with the near arm: 150deg is up and back, 280deg is forward and down. */
+.sf[data-move="hammer"] {
+  --rs: -30deg;
+  --re: -40deg;
+  animation: sf-hammer 0.9s infinite;
+}
+@keyframes sf-hammer {
+  0%,
+  100% {
+    --ls: 135deg;
+    --le: 25deg;
+    --hd: 0deg;
+    animation-timing-function: ease-in-out;
+  }
+  55% {
+    --ls: 152deg;
+    --le: 40deg;
+    --hd: -6deg;
+    animation-timing-function: cubic-bezier(0.7, 0, 1, 0.6);
+  }
+  68% {
+    --ls: 280deg;
+    --le: 0deg;
+    --hd: 6deg;
+  }
+  76% {
+    --ls: 276deg;
+    --le: 4deg;
+    animation-timing-function: ease-in-out;
+  }
+}
+
+.sf[data-move="paint"] {
+  --rs: 20deg;
+  --re: 10deg;
+  animation: sf-paint 1.6s ease-in-out infinite;
+}
+@keyframes sf-paint {
+  0%,
+  100% {
+    --ls: -140deg;
+    --le: -10deg;
+    --hd: -10deg;
+  }
+  50% {
+    --ls: -100deg;
+    --le: -20deg;
+    --hd: 4deg;
+  }
+}
+
+.sf[data-move="tightrope"] {
+  --ls: 82deg;
+  --rs: -82deg;
+  --le: 0deg;
+  --re: 0deg;
+  animation: sf-tightrope 1.8s ease-in-out infinite;
+}
+@keyframes sf-tightrope {
+  0%,
+  100% {
+    --tr: -8deg;
+    --hd: 6deg;
+    --lh: 4deg;
+    --lk: -14deg;
+    --rh: -7deg;
+    --rk: 2deg;
+  }
+  50% {
+    --tr: 8deg;
+    --hd: -6deg;
+    --lh: 7deg;
+    --lk: -2deg;
+    --rh: -4deg;
+    --rk: 14deg;
+  }
+}
+
+/* =====================================================================
+ * One-shot specials. Durations must match SPECIAL_MS in types.ts.
+ * Each ends on the rest pose so it hands back to the idle loop cleanly.
+ * ===================================================================== */
+
+.sf[data-move="backflip"] {
+  animation: sf-backflip 1.2s both;
+}
+@keyframes sf-backflip {
+  14% {
+    --by: 8;
+    --sx: 1.08;
+    --sy: 0.92;
+    --lh: 32deg;
+    --lk: -58deg;
+    --rh: -32deg;
+    --rk: 58deg;
+    --ls: -20deg;
+    --rs: 20deg;
+    --le: 0deg;
+    --re: 0deg;
+    --br: 0deg;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+  28% {
+    --by: -36;
+    --sx: 0.94;
+    --sy: 1.08;
+    --lh: 4deg;
+    --lk: 0deg;
+    --rh: -4deg;
+    --rk: 0deg;
+    --ls: 145deg;
+    --rs: -145deg;
+    --br: -40deg;
+    animation-timing-function: linear;
+  }
+  44% {
+    --by: -62;
+    --sx: 1;
+    --sy: 1;
+    --br: -160deg;
+    --lh: 45deg;
+    --lk: -115deg;
+    --rh: -45deg;
+    --rk: 115deg;
+    --ls: 70deg;
+    --le: 70deg;
+    --rs: -70deg;
+    --re: -70deg;
+  }
+  60% {
+    --by: -58;
+    --br: -270deg;
+  }
+  74% {
+    --by: -22;
+    --br: -345deg;
+    --lh: 10deg;
+    --lk: -10deg;
+    --rh: -10deg;
+    --rk: 10deg;
+    --ls: 110deg;
+    --le: 0deg;
+    --rs: -110deg;
+    --re: 0deg;
+    animation-timing-function: ease-in;
+  }
+  84% {
+    --by: 8;
+    --br: -360deg;
+    --sx: 1.1;
+    --sy: 0.9;
+    --lh: 32deg;
+    --lk: -58deg;
+    --rh: -32deg;
+    --rk: 58deg;
+    --ls: 60deg;
+    --rs: -60deg;
+  }
+  94% {
+    --by: -2;
+    --br: -360deg;
+    --sx: 1;
+    --sy: 1;
+    --lh: 7deg;
+    --lk: -2deg;
+    --rh: -7deg;
+    --rk: 2deg;
+    --ls: 135deg;
+    --le: -20deg;
+    --rs: -135deg;
+    --re: 20deg;
+  }
+  100% {
+    --br: -360deg;
+  }
+}
+
+/* Sprint off the right edge of the stage and come back in from the left. */
+.sf[data-move="zoom"] {
+  --tr: 22deg;
+  --hd: -14deg;
+  animation: sf-run 0.26s linear infinite;
+  filter: drop-shadow(-10px 0 0 color-mix(in oklch, currentColor 30%, transparent))
+    drop-shadow(-22px 0 0 color-mix(in oklch, currentColor 12%, transparent));
+}
+.sf-wrap[data-move="zoom"] {
+  animation: sf-wrap-zoom 1.6s both;
+}
+@keyframes sf-wrap-zoom {
+  0% {
+    transform: translateX(0);
+  }
+  12% {
+    transform: translateX(-12%);
+    animation-timing-function: cubic-bezier(0.6, 0, 1, 0.6);
+  }
+  42% {
+    transform: translateX(110cqw);
+  }
+  42.01% {
+    transform: translateX(-110cqw);
+    animation-timing-function: cubic-bezier(0, 0.5, 0.3, 1);
+  }
+  86% {
+    transform: translateX(6%);
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+/* Launch clean out of the frame, hang there, crash back down. */
+.sf[data-move="superjump"] {
+  animation: sf-superjump 1.8s both;
+}
+.sf-wrap[data-move="superjump"] {
+  animation: sf-wrap-superjump 1.8s both;
+}
+@keyframes sf-wrap-superjump {
+  0%,
+  16% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0.1, 0.6, 0.3, 1);
+  }
+  42%,
+  56% {
+    transform: translateY(-340%);
+    animation-timing-function: cubic-bezier(0.7, 0, 0.9, 0.5);
+  }
+  80%,
+  100% {
+    transform: translateY(0);
+  }
+}
+@keyframes sf-superjump {
+  14% {
+    --by: 10;
+    --sx: 1.18;
+    --sy: 0.82;
+    --lh: 38deg;
+    --lk: -70deg;
+    --rh: -38deg;
+    --rk: 70deg;
+    --ls: 30deg;
+    --rs: -30deg;
+  }
+  20% {
+    --by: 0;
+    --sx: 0.82;
+    --sy: 1.25;
+    --lh: 4deg;
+    --lk: 0deg;
+    --rh: -4deg;
+    --rk: 0deg;
+    --ls: 145deg;
+    --rs: -145deg;
+  }
+  40% {
+    --sx: 0.9;
+    --sy: 1.12;
+  }
+  60% {
+    --ls: 135deg;
+    --le: 40deg;
+    --rs: -135deg;
+    --re: -40deg;
+    --lh: 20deg;
+    --rh: -20deg;
+  }
+  78% {
+    --sx: 0.9;
+    --sy: 1.15;
+    --lh: 4deg;
+    --rh: -4deg;
+    --ls: 145deg;
+    --le: 0deg;
+    --rs: -145deg;
+    --re: 0deg;
+  }
+  82% {
+    --by: 10;
+    --sx: 1.3;
+    --sy: 0.72;
+    --lh: 38deg;
+    --lk: -70deg;
+    --rh: -38deg;
+    --rk: 70deg;
+    --ls: 90deg;
+    --le: 0deg;
+    --rs: -90deg;
+    --re: 0deg;
+  }
+  90% {
+    --by: 2;
+    --sx: 0.96;
+    --sy: 1.05;
+  }
+}
+
+/* Flip onto the head, fake a spin by flipping scaleX, flip back. */
+.sf[data-move="headspin"] {
+  animation: sf-headspin 2s both;
+}
+@keyframes sf-headspin {
+  10% {
+    --by: 6;
+    --lh: 30deg;
+    --lk: -50deg;
+    --rh: -30deg;
+    --rk: 50deg;
+    --ls: 30deg;
+    --rs: -30deg;
+    --br: 0deg;
+    --sx: 1;
+    animation-timing-function: ease-in-out;
+  }
+  22% {
+    --br: 180deg;
+    --by: -10;
+    --lh: 32deg;
+    --lk: 0deg;
+    --rh: -32deg;
+    --rk: 0deg;
+    --ls: 150deg;
+    --le: 0deg;
+    --rs: -150deg;
+    --re: 0deg;
+    --sx: 1;
+    animation-timing-function: linear;
+  }
+  28% {
+    --sx: -1;
+    --lh: 48deg;
+    --rh: -20deg;
+  }
+  34% {
+    --sx: 1;
+    --lh: 20deg;
+    --rh: -48deg;
+  }
+  40% {
+    --sx: -1;
+    --lh: 48deg;
+    --rh: -20deg;
+  }
+  46% {
+    --sx: 1;
+    --lh: 20deg;
+    --rh: -48deg;
+  }
+  52% {
+    --sx: -1;
+    --lh: 48deg;
+    --rh: -20deg;
+  }
+  58% {
+    --sx: 1;
+    --lh: 20deg;
+    --rh: -48deg;
+  }
+  64% {
+    --sx: -1;
+    --lh: 48deg;
+    --rh: -20deg;
+  }
+  70% {
+    --sx: 1;
+    --lh: 20deg;
+    --rh: -48deg;
+  }
+  76% {
+    --sx: -1;
+    --lh: 48deg;
+    --rh: -20deg;
+  }
+  82% {
+    --sx: 1;
+    --br: 180deg;
+    --by: -10;
+    --lh: 32deg;
+    --rh: -32deg;
+    animation-timing-function: ease-in-out;
+  }
+  92% {
+    --br: 360deg;
+    --by: 5;
+    --lh: 28deg;
+    --lk: -45deg;
+    --rh: -28deg;
+    --rk: 45deg;
+    --ls: 120deg;
+    --rs: -120deg;
+  }
+  100% {
+    --br: 360deg;
+  }
+}
+
+/* Collapse to a line, vanish, pop up somewhere else. Three times. */
+.sf[data-move="teleport"] {
+  animation: sf-teleport 1.5s both;
+}
+.sf-wrap[data-move="teleport"] {
+  animation: sf-wrap-teleport 1.5s steps(1, end) both;
+}
+@keyframes sf-wrap-teleport {
+  0% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-30cqw);
+  }
+  51% {
+    transform: translateX(30cqw);
+  }
+  77% {
+    transform: translateX(0);
+  }
+}
+@keyframes sf-teleport {
+  0% {
+    opacity: 1;
+    filter: none;
+  }
+  6% {
+    --bx: -3;
+  }
+  10% {
+    --bx: 3;
+  }
+  18% {
+    --bx: 0;
+    --sx: 0.06;
+    --sy: 1.35;
+    opacity: 1;
+    filter: drop-shadow(4px 0 0 #ff2a6d) drop-shadow(-4px 0 0 #05d9e8);
+  }
+  21%,
+  27% {
+    opacity: 0;
+  }
+  28% {
+    opacity: 1;
+    --sx: 0.06;
+    --sy: 1.35;
+  }
+  33% {
+    --sx: 1.12;
+    --sy: 0.94;
+    --ls: 140deg;
+    --rs: -140deg;
+  }
+  38% {
+    --sx: 1;
+    --sy: 1;
+    filter: none;
+  }
+  44% {
+    --sx: 0.06;
+    --sy: 1.35;
+    opacity: 1;
+    filter: drop-shadow(-4px 0 0 #ff2a6d) drop-shadow(4px 0 0 #05d9e8);
+  }
+  47%,
+  53% {
+    opacity: 0;
+  }
+  54% {
+    opacity: 1;
+    --sx: 0.06;
+    --sy: 1.35;
+    --ls: 16deg;
+    --rs: -16deg;
+  }
+  59% {
+    --sx: 1.12;
+    --sy: 0.94;
+    --ls: 100deg;
+    --rs: -145deg;
+  }
+  64% {
+    --sx: 1;
+    --sy: 1;
+    filter: none;
+  }
+  70% {
+    --sx: 0.06;
+    --sy: 1.35;
+    opacity: 1;
+    filter: drop-shadow(4px 0 0 #ff2a6d) drop-shadow(-4px 0 0 #05d9e8);
+  }
+  73%,
+  79% {
+    opacity: 0;
+  }
+  80% {
+    opacity: 1;
+    --sx: 0.06;
+    --sy: 1.35;
+    --ls: 16deg;
+    --rs: -16deg;
+  }
+  87% {
+    --sx: 1.12;
+    --sy: 0.94;
+  }
+  93%,
+  100% {
+    --sx: 1;
+    --sy: 1;
+    opacity: 1;
+    filter: none;
+  }
+}
+
+.sf[data-move="wakeup"] {
+  animation: sf-wakeup 1.6s both;
+}
+.sf[data-move="wakeup"] .sf-acc-nightcap {
+  animation: sf-cap-pop 1.6s both;
+}
+@keyframes sf-cap-pop {
+  0%,
+  32%,
+  100% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  12% {
+    translate: 2px -18px;
+    rotate: -24deg;
+  }
+}
+@keyframes sf-wakeup {
+  0% {
+    --hd: 40deg;
+    --tr: 8deg;
+    --ls: 6deg;
+    --rs: -6deg;
+  }
+  7% {
+    --by: -34;
+    --hd: 0deg;
+    --tr: 0deg;
+    --ls: 140deg;
+    --le: 30deg;
+    --rs: -140deg;
+    --re: -30deg;
+    --lh: 30deg;
+    --lk: -10deg;
+    --rh: -30deg;
+    --rk: 10deg;
+    --sx: 0.94;
+    --sy: 1.08;
+    animation-timing-function: ease-out;
+  }
+  16% {
+    --by: -42;
+    --ls: 115deg;
+    --le: -40deg;
+    --rs: -115deg;
+    --re: 40deg;
+    --lh: 20deg;
+    --rh: -20deg;
+    animation-timing-function: ease-in;
+  }
+  28% {
+    --by: 6;
+    --sx: 1.08;
+    --sy: 0.92;
+    --lh: 30deg;
+    --lk: -50deg;
+    --rh: -30deg;
+    --rk: 50deg;
+    --ls: 40deg;
+    --le: 0deg;
+    --rs: -40deg;
+    --re: 0deg;
+  }
+  36% {
+    --by: 0;
+    --sx: 1;
+    --sy: 1;
+    --lh: 7deg;
+    --lk: -2deg;
+    --rh: -7deg;
+    --rk: 2deg;
+    --ls: 16deg;
+    --rs: -16deg;
+    --hd: -14deg;
+  }
+  48% {
+    --hd: 14deg;
+  }
+  58% {
+    --hd: 0deg;
+    --ls: 16deg;
+    --rs: -16deg;
+  }
+  70% {
+    --ls: 145deg;
+    --le: -20deg;
+    --rs: -145deg;
+    --re: 20deg;
+    --sy: 1.04;
+    --hd: -6deg;
+  }
+  80% {
+    --ls: 16deg;
+    --le: 6deg;
+    --rs: -16deg;
+    --re: -6deg;
+    --sy: 1;
+  }
+  100% {
+    --hd: 12deg;
+    --tr: 2deg;
+    --ls: 6deg;
+    --rs: -6deg;
+  }
+}
+
+/* Get swole. Inflate with a shake, then deflate like a balloon. */
+.sf[data-move="pump"] {
+  animation: sf-pump 1.8s both;
+}
+@keyframes sf-pump {
+  12% {
+    --by: 5;
+    --lh: 24deg;
+    --lk: -42deg;
+    --rh: -24deg;
+    --rk: 42deg;
+    --ls: -18deg;
+    --le: -50deg;
+    --rs: 18deg;
+    --re: 50deg;
+  }
+  28% {
+    --by: 0;
+    --lh: 16deg;
+    --lk: -4deg;
+    --rh: -16deg;
+    --rk: 4deg;
+    --ls: 95deg;
+    --le: 95deg;
+    --rs: -95deg;
+    --re: -95deg;
+    --sx: 1.05;
+    --sy: 1.02;
+  }
+  36% {
+    --sx: 1.1;
+    --sy: 1.05;
+    --bx: -1.5;
+  }
+  40% {
+    --bx: 1.5;
+  }
+  44% {
+    --sx: 1.16;
+    --sy: 1.08;
+    --bx: -1.5;
+  }
+  48% {
+    --bx: 1.5;
+  }
+  52% {
+    --sx: 1.22;
+    --sy: 1.11;
+    --bx: -1.5;
+  }
+  56% {
+    --bx: 1.5;
+  }
+  60% {
+    --sx: 1.28;
+    --sy: 1.14;
+    --bx: -1.5;
+  }
+  64% {
+    --bx: 1.5;
+  }
+  70% {
+    --sx: 1.34;
+    --sy: 1.17;
+    --bx: 0;
+    --br: 0deg;
+    --ls: 95deg;
+    --le: 95deg;
+    --rs: -95deg;
+    --re: -95deg;
+    --hd: 0deg;
+  }
+  76% {
+    --sx: 0.92;
+    --sy: 0.95;
+    --br: 8deg;
+    --ls: 30deg;
+    --le: 10deg;
+    --rs: -30deg;
+    --re: -10deg;
+    --hd: 15deg;
+  }
+  84% {
+    --sx: 1.03;
+    --sy: 1;
+    --br: -4deg;
+  }
+  92% {
+    --br: 0deg;
+    --sx: 1;
+  }
+}
+
+/*
+ * Fall to pieces. Each part gets its own keyframes on the individual
+ * translate/rotate properties, which stack on top of the joint rotation.
+ */
+.sf[data-move="explode"] .sf-head {
+  animation: sfx-head 1.9s both;
+}
+.sf[data-move="explode"] .sf-torso {
+  animation: sfx-torso 1.9s both;
+}
+.sf[data-move="explode"] .sf-arm-l {
+  animation: sfx-arm-l 1.9s both;
+}
+.sf[data-move="explode"] .sf-arm-r {
+  animation: sfx-arm-r 1.9s both;
+}
+.sf[data-move="explode"] .sf-leg-l {
+  animation: sfx-leg-l 1.9s both;
+}
+.sf[data-move="explode"] .sf-leg-r {
+  animation: sfx-leg-r 1.9s both;
+}
+.sf[data-move="explode"] .sf-face-main {
+  animation: sfx-face-main 1.9s both;
+}
+.sf[data-move="explode"] .sf-face-dizzy {
+  animation: sfx-face-dizzy 1.9s both;
+}
+
+@keyframes sfx-head {
+  0% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  10% {
+    translate: 6px -30px;
+    rotate: 40deg;
+    animation-timing-function: cubic-bezier(0.5, 0, 1, 0.5);
+  }
+  32% {
+    translate: 22px 73px;
+    rotate: 180deg;
+    animation-timing-function: ease-out;
+  }
+  38% {
+    translate: 26px 62px;
+    rotate: 220deg;
+    animation-timing-function: ease-in;
+  }
+  44% {
+    translate: 30px 81.5px;
+    rotate: 250deg;
+  }
+  66% {
+    translate: 31px 83.7px;
+    rotate: 260deg;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1.4);
+  }
+  86% {
+    translate: 0 -4px;
+    rotate: 360deg;
+  }
+  100% {
+    translate: 0 0;
+    rotate: 360deg;
+  }
+}
+@keyframes sfx-torso {
+  0% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  10% {
+    translate: 0 -12px;
+    rotate: 15deg;
+    animation-timing-function: cubic-bezier(0.5, 0, 1, 0.5);
+  }
+  32% {
+    translate: -4px 71px;
+    rotate: 90deg;
+    animation-timing-function: ease-out;
+  }
+  38% {
+    translate: -4px 64px;
+    rotate: 95deg;
+    animation-timing-function: ease-in;
+  }
+  44%,
+  66% {
+    translate: -4px 71px;
+    rotate: 90deg;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1.4);
+  }
+  86% {
+    translate: 0 -3px;
+    rotate: -4deg;
+  }
+  100% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+}
+@keyframes sfx-arm-l {
+  0% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  10% {
+    translate: -14px -26px;
+    rotate: 60deg;
+    animation-timing-function: cubic-bezier(0.5, 0, 1, 0.5);
+  }
+  32% {
+    translate: -12px 87px;
+    rotate: 74deg;
+    animation-timing-function: ease-out;
+  }
+  38% {
+    translate: -14px 80px;
+    rotate: 80deg;
+    animation-timing-function: ease-in;
+  }
+  44%,
+  66% {
+    translate: -14px 87px;
+    rotate: 74deg;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1.4);
+  }
+  86% {
+    translate: 0 -3px;
+    rotate: -6deg;
+  }
+  100% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+}
+@keyframes sfx-arm-r {
+  0% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  10% {
+    translate: 16px -22px;
+    rotate: -70deg;
+    animation-timing-function: cubic-bezier(0.5, 0, 1, 0.5);
+  }
+  32% {
+    translate: 12px 87px;
+    rotate: -74deg;
+    animation-timing-function: ease-out;
+  }
+  38% {
+    translate: 15px 81px;
+    rotate: -82deg;
+    animation-timing-function: ease-in;
+  }
+  44%,
+  66% {
+    translate: 15px 87px;
+    rotate: -74deg;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1.4);
+  }
+  86% {
+    translate: 0 -3px;
+    rotate: 6deg;
+  }
+  100% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+}
+@keyframes sfx-leg-l {
+  0% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  10% {
+    translate: -6px -8px;
+    rotate: 25deg;
+    animation-timing-function: cubic-bezier(0.5, 0, 1, 0.5);
+  }
+  32% {
+    translate: -6px 46px;
+    rotate: 80deg;
+    animation-timing-function: ease-out;
+  }
+  38% {
+    translate: -6px 42px;
+    rotate: 84deg;
+    animation-timing-function: ease-in;
+  }
+  44%,
+  66% {
+    translate: -6px 46px;
+    rotate: 80deg;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1.4);
+  }
+  86% {
+    translate: 0 -2px;
+    rotate: -4deg;
+  }
+  100% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+}
+@keyframes sfx-leg-r {
+  0% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  10% {
+    translate: 6px -8px;
+    rotate: -25deg;
+    animation-timing-function: cubic-bezier(0.5, 0, 1, 0.5);
+  }
+  32% {
+    translate: 6px 46px;
+    rotate: -80deg;
+    animation-timing-function: ease-out;
+  }
+  38% {
+    translate: 6px 42px;
+    rotate: -84deg;
+    animation-timing-function: ease-in;
+  }
+  44%,
+  66% {
+    translate: 6px 46px;
+    rotate: -80deg;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1.4);
+  }
+  86% {
+    translate: 0 -2px;
+    rotate: 4deg;
+  }
+  100% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+}
+@keyframes sfx-face-main {
+  0%,
+  28%,
+  84%,
+  100% {
+    opacity: 1;
+  }
+  30%,
+  80% {
+    opacity: 0;
+  }
+}
+@keyframes sfx-face-dizzy {
+  0%,
+  28%,
+  84%,
+  100% {
+    opacity: 0;
+  }
+  30%,
+  80% {
+    opacity: 1;
+  }
+}
