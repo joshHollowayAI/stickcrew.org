@@ -21,6 +21,8 @@ import {
  *
  * Every joint reads its angle from a CSS custom property (see figure.css), so
  * a move is nothing more than a keyframe animation over those properties.
+ * Each group carries exactly one transform property, which is what lets the
+ * build split every move into fast per-joint animations (plugins/stick-rig.ts).
  */
 
 const ANGLE_KEYS = new Set([
@@ -301,7 +303,10 @@ export function FigureSvg({
     "--c": color,
     "--blink": `${(-((seed * 1.37) % 4.6)).toFixed(2)}s`,
     ...poseVars(pose),
-    ...(delay !== undefined ? { animationDelay: `${delay}s` } : null),
+    // The root and every joint animate, and they all need the same delay.
+    ...(delay !== undefined
+      ? { animationDelay: `${delay}s`, "--sf-delay": `${delay}s` }
+      : null),
     ...style,
   } as CSSProperties
 
@@ -329,51 +334,76 @@ export function FigureSvg({
         <ellipse className="sf-shadow" cx="50" cy="133" rx="19" ry="3.2" />
       )}
       <g className="sf-squash">
-        <g className="sf-body">
-          <g className={cn("sf-leg-r", far)}>
-            <line className="sf-line" x1="50" y1="82" x2="50" y2="106" />
-            <g className="sf-shin-r">
-              <line className="sf-line" x1="50" y1="106" x2="50" y2="130" />
-            </g>
-          </g>
-          <g className="sf-leg-l">
-            <line className="sf-line" x1="50" y1="82" x2="50" y2="106" />
-            <g className="sf-shin-l">
-              <line className="sf-line" x1="50" y1="106" x2="50" y2="130" />
-            </g>
-          </g>
-          <g className="sf-upper">
-            <g className={cn("sf-arm-r", far)}>
-              <line className="sf-line" x1="50" y1="42" x2="50" y2="62" />
-              {forearm("r", holding?.right)}
-            </g>
-            <line
-              className="sf-line sf-torso"
-              x1="50"
-              y1="35"
-              x2="50"
-              y2="82"
-            />
-            {pole && <path className="sf-pole" d="M-16 50 Q50 43 116 50" />}
-            <g className="sf-arm-l">
-              <line className="sf-line" x1="50" y1="42" x2="50" y2="62" />
-              {forearm("l", holding?.left)}
-            </g>
-            <g className="sf-head">
-              <circle className="sf-line sf-skull" cx="50" cy="22" r="11" />
-              <g transform={profile ? "translate(4.5 0)" : undefined}>
-                <g className="sf-face-main">
-                  <FaceShape face={shownFace} />
-                </g>
-                {move === "explode" && (
-                  <g className="sf-face-dizzy">
-                    <FaceShape face="dizzy" />
+        <g className="sf-squash-y">
+          <g className="sf-shift-x">
+            <g className="sf-shift-y">
+              <g className="sf-body">
+                <g className={cn("sf-leg-r", far)}>
+                  <line className="sf-line" x1="50" y1="82" x2="50" y2="106" />
+                  <g className="sf-shin-r">
+                    <line
+                      className="sf-line"
+                      x1="50"
+                      y1="106"
+                      x2="50"
+                      y2="130"
+                    />
                   </g>
-                )}
+                </g>
+                <g className="sf-leg-l">
+                  <line className="sf-line" x1="50" y1="82" x2="50" y2="106" />
+                  <g className="sf-shin-l">
+                    <line
+                      className="sf-line"
+                      x1="50"
+                      y1="106"
+                      x2="50"
+                      y2="130"
+                    />
+                  </g>
+                </g>
+                <g className="sf-upper">
+                  <g className={cn("sf-arm-r", far)}>
+                    <line className="sf-line" x1="50" y1="42" x2="50" y2="62" />
+                    {forearm("r", holding?.right)}
+                  </g>
+                  <line
+                    className="sf-line sf-torso"
+                    x1="50"
+                    y1="35"
+                    x2="50"
+                    y2="82"
+                  />
+                  {pole && (
+                    <path className="sf-pole" d="M-16 50 Q50 43 116 50" />
+                  )}
+                  <g className="sf-arm-l">
+                    <line className="sf-line" x1="50" y1="42" x2="50" y2="62" />
+                    {forearm("l", holding?.left)}
+                  </g>
+                  <g className="sf-head">
+                    <circle
+                      className="sf-line sf-skull"
+                      cx="50"
+                      cy="22"
+                      r="11"
+                    />
+                    <g transform={profile ? "translate(4.5 0)" : undefined}>
+                      <g className="sf-face-main">
+                        <FaceShape face={shownFace} />
+                      </g>
+                      {move === "explode" && (
+                        <g className="sf-face-dizzy">
+                          <FaceShape face="dizzy" />
+                        </g>
+                      )}
+                    </g>
+                    {accessories.map((kind) => (
+                      <AccessoryShape key={kind} kind={kind} />
+                    ))}
+                  </g>
+                </g>
               </g>
-              {accessories.map((kind) => (
-                <AccessoryShape key={kind} kind={kind} />
-              ))}
             </g>
           </g>
         </g>

@@ -1487,6 +1487,7 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .motion-loop,
   .sf[data-loop]:not(.dance-stage *),
+  .sf[data-loop]:not(.dance-stage *) *,
   .sf-eyes,
   .sf-tails,
   .sf-propeller,

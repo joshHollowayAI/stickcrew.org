@@ -5,6 +5,12 @@
  * Registering them lets keyframes interpolate the angles smoothly, so every
  * move below is just a set of poses. 0deg means "hanging straight down",
  * positive is clockwise. bx/by are offsets in figure units.
+ *
+ * At build time plugins/stick-rig.ts turns each move into one animation per
+ * joint on that joint's own transform, so browsers never have to restyle the
+ * whole figure every frame. Write moves the plain way below and that happens
+ * for you. Set a move with the `animation` shorthand on `.sf[data-move]` and
+ * leave delays to the figure's `delay` prop.
  */
 
 @property --ls { syntax: "<angle>"; inherits: true; initial-value: 0deg; }
@@ -102,16 +108,30 @@
   transform: scale(max(0.2, calc(1 + var(--by) / 80)));
 }
 
-/* ---------- joints ---------- */
+/*
+ * ---------- joints ----------
+ * Each group's transform reads exactly one rig property, so the build can
+ * animate every group on its own (see the note at the top). That is why
+ * squash and shift are split into separate x and y groups.
+ */
 
 .sf-squash {
   transform-origin: 50px 132px;
-  transform: scale(var(--sx), var(--sy));
+  transform: scale(var(--sx), 1);
+}
+.sf-squash-y {
+  transform-origin: 50px 132px;
+  transform: scale(1, var(--sy));
+}
+.sf-shift-x {
+  transform: translate(calc(var(--bx) * 1px), 0);
+}
+.sf-shift-y {
+  transform: translate(0, calc(var(--by) * 1px));
 }
 .sf-body {
   transform-origin: 50px 76px;
-  transform: translate(calc(var(--bx) * 1px), calc(var(--by) * 1px))
-    rotate(var(--br));
+  transform: rotate(var(--br));
 }
 .sf-upper {
   transform-origin: 50px 82px;
