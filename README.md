@@ -29,7 +29,15 @@ animation lives in `src/styles/site.css`.
 
 - Add a move: add its name to `Move` in `src/components/crew/types.ts` and a
   `.sf[data-move="..."]` rule plus keyframes in `figure.css`. One-shot specials
-  also need their duration in `SPECIAL_MS`.
+  also need their duration in `SPECIAL_MS`. Set the move with the `animation`
+  shorthand and leave delays to the figure's `delay` prop.
+- At build time the Vite plugin in `plugins/stick-rig.ts` splits every move
+  into one animation per joint. Animating the custom properties directly
+  makes the browser restyle every part of every figure on every frame, which
+  ran Chrome out of memory once a few dozen figures were on the page. You
+  write moves the plain way and never see the split. That is also why
+  `figure.css` is imported from `main.tsx` rather than `index.css`, where
+  Tailwind would inline it before the plugin ran.
 - Add or change a crew member: `src/components/crew/crew.ts`.
 - Ambient loops stop for visitors with reduced motion turned on; moves they
   trigger themselves still play.
