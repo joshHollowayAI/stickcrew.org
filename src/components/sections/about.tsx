@@ -1,6 +1,7 @@
 import { Actor } from "@/components/crew/actor"
 import { lookOf } from "@/components/crew/crew-actor"
 import { crewMember } from "@/components/crew/crew"
+import { siteConfig } from "@/config/site"
 
 /** Flex hammers a nail, Twirl paints the sign, Snooze supervises. */
 function ConstructionSite() {
@@ -127,13 +128,36 @@ export function About() {
           <h2 className="section-title">
             <mark>About</mark>
           </h2>
-          <p className="mt-4 text-lg text-muted-foreground">
-            More about Stick Crew is coming soon.
+          <p className="mt-4 text-lg text-pretty">
+            {siteConfig.company} was established in {siteConfig.established}.{" "}
+            {siteConfig.mission}
           </p>
-          <p className="mt-3 text-muted-foreground">
-            The crew is building this part right now. Please excuse the
-            hammering, the wet paint and whoever is asleep on the job.
+          <p className="mt-3 text-pretty text-muted-foreground">
+            More is on the way. The crew is building it right now, so please
+            excuse the hammering, the wet paint and whoever is asleep on the
+            job.
           </p>
+
+          <section
+            id="ai-policy"
+            aria-labelledby="ai-policy-title"
+            className="policy-card mt-8 scroll-mt-24"
+          >
+            <h3
+              id="ai-policy-title"
+              className="text-xl font-black tracking-tight"
+            >
+              How we use AI
+            </h3>
+            <ul className="mt-3 space-y-2 text-pretty">
+              <li className="policy-yes">
+                We use AI only for this website and our logos.
+              </li>
+              <li className="policy-no">
+                We do not use AI to create our videos or our entertainment.
+              </li>
+            </ul>
+          </section>
         </div>
         <div data-reveal className="scene-card">
           <div className="scene-frame">

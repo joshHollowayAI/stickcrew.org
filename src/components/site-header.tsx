@@ -1,3 +1,4 @@
+import { YouTubeIconLink } from "@/components/brand/youtube"
 import { lookOf } from "@/components/crew/crew-actor"
 import { crewMember } from "@/components/crew/crew"
 import { useSpecial } from "@/components/crew/hooks"
@@ -44,6 +45,7 @@ export function SiteHeader() {
             </Button>
           ))}
         </nav>
+        <YouTubeIconLink className="hidden sm:inline-flex" />
         <ModeToggle />
       </div>
       <ScrollRunner />

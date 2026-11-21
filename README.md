@@ -39,5 +39,9 @@ animation lives in `src/styles/site.css`.
   `figure.css` is imported from `main.tsx` rather than `index.css`, where
   Tailwind would inline it before the plugin ran.
 - Add or change a crew member: `src/components/crew/crew.ts`.
+- The logo (the seal with Sticky in the middle) is `src/components/brand/seal-logo.tsx`.
+  The company name, mission line and YouTube channel live in `src/config/site.ts`.
+- Speedy Run, the runner game, is `src/components/game/speedy-run.tsx`. Its
+  tuning numbers (gravity, jump, speeds, gaps) are constants at the top.
 - Ambient loops stop for visitors with reduced motion turned on; moves they
   trigger themselves still play.

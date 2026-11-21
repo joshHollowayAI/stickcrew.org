@@ -1,3 +1,4 @@
+import { YouTubeLogo } from "@/components/brand/youtube"
 import { lookOf } from "@/components/crew/crew-actor"
 import { crewMember } from "@/components/crew/crew"
 import { StickFigure } from "@/components/crew/stick-figure"
@@ -24,10 +25,14 @@ export function SiteFooter() {
       </div>
       <div className="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-4 px-4 py-8 text-sm text-muted-foreground sm:flex-row">
         <p>
-          &copy; {year} {siteConfig.name}. All rights reserved. No stick figures
-          were harmed. Most of them reassembled.
+          &copy; {year} {siteConfig.company}. Established{" "}
+          {siteConfig.established}. All rights reserved. No stick figures were
+          harmed. Most of them reassembled.
         </p>
-        <nav aria-label="Footer" className="flex items-center gap-4">
+        <nav
+          aria-label="Footer"
+          className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2"
+        >
           {siteConfig.navLinks.map((link) => (
             <a
               key={link.href}
@@ -37,6 +42,21 @@ export function SiteFooter() {
               {link.label}
             </a>
           ))}
+          <a
+            href="#ai-policy"
+            className="transition-colors hover:text-foreground"
+          >
+            AI policy
+          </a>
+          <a
+            href={siteConfig.youtube.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground"
+          >
+            <YouTubeLogo className="h-3.5" />
+            YouTube
+          </a>
         </nav>
       </div>
     </footer>

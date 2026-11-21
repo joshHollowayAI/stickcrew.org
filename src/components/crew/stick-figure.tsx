@@ -55,6 +55,10 @@ const MOVE_FACE: Partial<Record<Move, Face>> = {
   strain: "focus",
   pump: "focus",
   hammer: "focus",
+  rumble: "focus",
+  beam: "grin",
+  leap: "grin",
+  crouch: "focus",
 }
 
 const SHADES_STAY_ON = new Set<Move>(["sleep", "sleepwalk", "wakeup"])
@@ -148,6 +152,15 @@ function FaceShape({ face }: { face: Face }) {
             d="M41.5 18.2 H58.5 V20.5 Q58 24.6 54.6 24.6 Q51.4 24.6 51 21 H49 Q48.6 24.6 45.4 24.6 Q42 24.6 41.5 20.5 Z"
           />
           <path className="sf-fl" d="M46 27 Q50 29.6 54 27" />
+        </>
+      )
+    case "talk":
+      return (
+        <>
+          <Eyes />
+          <g className="sf-yap">
+            <ellipse className="sf-ff" cx="50" cy="27.4" rx="3" ry="2.4" />
+          </g>
         </>
       )
     case "smile":
@@ -256,6 +269,13 @@ function PropShape({ kind }: { kind: Prop }) {
         <g className="sf-prop-roller">
           <line x1="50" y1="77" x2="50" y2="96" />
           <rect x="40" y="95" width="20" height="7" rx="3" />
+        </g>
+      )
+    case "mic":
+      return (
+        <g className="sf-prop-mic">
+          <line x1="50" y1="78" x2="50" y2="83" />
+          <circle cx="50" cy="86.5" r="3.8" />
         </g>
       )
   }

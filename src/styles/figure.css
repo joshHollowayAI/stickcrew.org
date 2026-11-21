@@ -199,6 +199,20 @@
   opacity: 0;
 }
 
+/* The talk face never quite stops talking. */
+.sf-yap {
+  transform-origin: 50px 27.4px;
+  animation: sf-yap 0.26s ease-in-out infinite alternate;
+}
+@keyframes sf-yap {
+  from {
+    transform: scale(1, 1);
+  }
+  to {
+    transform: scale(1.2, 0.3);
+  }
+}
+
 /* ---------- accessories and props ---------- */
 
 .sf-acc {
@@ -317,6 +331,16 @@
   fill: oklch(0.72 0.19 350);
   stroke: currentColor;
   stroke-width: 1.5;
+}
+.sf-prop-mic line {
+  stroke: currentColor;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+}
+.sf-prop-mic circle {
+  fill: oklch(0.84 0.01 260);
+  stroke: oklch(0.25 0.01 260);
+  stroke-width: 1.6;
 }
 .sf-pole {
   fill: none;
@@ -802,6 +826,49 @@
   }
 }
 
+/* Mic held up to the chin in the left hand, the right hand making points. */
+.sf[data-move="talk"] {
+  --ls: 40deg;
+  --le: 164deg;
+  animation: sf-talk 1.8s ease-in-out infinite;
+}
+@keyframes sf-talk {
+  0%,
+  100% {
+    --rs: -38deg;
+    --re: -55deg;
+    --hd: -4deg;
+    --br: -1.5deg;
+    --by: 0;
+  }
+  20% {
+    --rs: -95deg;
+    --re: -40deg;
+    --hd: 5deg;
+    --br: 1.5deg;
+    --by: -1.5;
+  }
+  35% {
+    --rs: -70deg;
+    --re: -95deg;
+    --hd: 2deg;
+  }
+  55% {
+    --rs: -105deg;
+    --re: -20deg;
+    --hd: 6deg;
+    --br: 2deg;
+    --by: -1;
+  }
+  75% {
+    --rs: -50deg;
+    --re: -70deg;
+    --hd: -3deg;
+    --br: -1deg;
+    --by: 0;
+  }
+}
+
 /* =====================================================================
  * Dance floor (all loop lengths divide 2s so the crew stays on the beat)
  * ===================================================================== */
@@ -1221,6 +1288,60 @@
     --lk: -2deg;
     --rh: -4deg;
     --rk: 14deg;
+  }
+}
+
+/* =====================================================================
+ * Game and logo poses
+ * ===================================================================== */
+
+/* Speedy Run, mid-air. Side-on and facing right like the run. */
+.sf[data-move="leap"] {
+  --tr: 10deg;
+  --hd: -6deg;
+  --lh: -78deg;
+  --lk: 88deg;
+  --rh: 34deg;
+  --rk: 58deg;
+  --ls: -150deg;
+  --le: -30deg;
+  --rs: 60deg;
+  --re: -50deg;
+}
+
+/* Speedy Run, ducking: the run, folded forward and squashed down. */
+.sf[data-move="crouch"] {
+  --tr: 46deg;
+  --hd: -38deg;
+  --sx: 1.06;
+  --sy: 0.74;
+  animation: sf-run 0.36s linear infinite;
+}
+
+/* The seal: face the visitor, arms up, a couple of happy hops. */
+.sf[data-move="beam"] {
+  --ls: 138deg;
+  --le: 22deg;
+  --rs: -138deg;
+  --re: -22deg;
+  animation: sf-beam 0.65s ease-in-out 2;
+}
+@keyframes sf-beam {
+  0%,
+  100% {
+    --by: 0;
+    --sx: 1;
+    --sy: 1;
+  }
+  30% {
+    --by: 3;
+    --sx: 1.05;
+    --sy: 0.94;
+  }
+  60% {
+    --by: -7;
+    --sx: 0.97;
+    --sy: 1.04;
   }
 }
 
@@ -1859,6 +1980,104 @@
   92% {
     --br: 0deg;
     --sx: 1;
+  }
+}
+
+/* Two big stomps, a rumble that shakes the stage, then a flex. */
+.sf[data-move="rumble"] {
+  --ls: 40deg;
+  --le: 164deg;
+  animation: sf-rumble 2s both;
+}
+@keyframes sf-rumble {
+  10% {
+    --rh: -62deg;
+    --rk: 48deg;
+    --br: 7deg;
+    --hd: 6deg;
+    --by: -4;
+    --ls: 60deg;
+    --le: 40deg;
+    --rs: -80deg;
+    --re: -30deg;
+  }
+  18% {
+    --rh: -8deg;
+    --rk: 2deg;
+    --br: 0deg;
+    --by: 6;
+    --sx: 1.2;
+    --sy: 0.82;
+    --ls: 45deg;
+    --rs: -55deg;
+    animation-timing-function: ease-out;
+  }
+  26% {
+    --by: 1;
+    --sx: 1.04;
+    --sy: 0.97;
+  }
+  38% {
+    --lh: 62deg;
+    --lk: -48deg;
+    --br: -7deg;
+    --hd: -6deg;
+    --by: -4;
+    --sx: 1;
+    --sy: 1;
+    --ls: 80deg;
+    --rs: -60deg;
+  }
+  47% {
+    --lh: 8deg;
+    --lk: -2deg;
+    --br: 0deg;
+    --by: 8;
+    --sx: 1.26;
+    --sy: 0.76;
+    --ls: 45deg;
+    --rs: -55deg;
+  }
+  52% {
+    --bx: -2;
+    --by: 4;
+    --sx: 1.1;
+    --sy: 0.9;
+  }
+  56% {
+    --bx: 2;
+  }
+  60% {
+    --bx: -2;
+  }
+  64% {
+    --bx: 2;
+  }
+  68% {
+    --bx: -1.5;
+  }
+  72% {
+    --bx: 1.5;
+  }
+  78% {
+    --bx: 0;
+    --by: 2;
+    --sx: 1.06;
+    --sy: 0.95;
+    --hd: 0deg;
+    --ls: 95deg;
+    --le: 95deg;
+    --rs: -95deg;
+    --re: -95deg;
+  }
+  92% {
+    --by: 0;
+    --sx: 1;
+    --sy: 1;
+    --ls: 40deg;
+    --le: 164deg;
+    --rs: -16deg;
+    --re: -6deg;
   }
 }
 

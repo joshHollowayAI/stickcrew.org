@@ -13,6 +13,7 @@ export type Move =
   | "sleep"
   | "noodle"
   | "curl"
+  | "talk"
   // dance floor loops
   | "disco"
   | "robot"
@@ -29,6 +30,10 @@ export type Move =
   | "hammer"
   | "paint"
   | "tightrope"
+  // game and logo poses
+  | "leap"
+  | "crouch"
+  | "beam"
   // one-shot specials
   | "backflip"
   | "zoom"
@@ -38,8 +43,10 @@ export type Move =
   | "wakeup"
   | "explode"
   | "pump"
+  | "rumble"
 
-export type Face = "smile" | "grin" | "o" | "sleep" | "dizzy" | "focus" | "cool"
+export type Face =
+  "smile" | "grin" | "o" | "sleep" | "dizzy" | "focus" | "cool" | "talk"
 
 export type Accessory =
   | "crown"
@@ -51,7 +58,7 @@ export type Accessory =
   | "antenna"
   | "sweatband"
 
-export type Prop = "dumbbell" | "hammer" | "roller"
+export type Prop = "dumbbell" | "hammer" | "roller" | "mic"
 
 export type Holding = { left?: Prop; right?: Prop }
 
@@ -90,6 +97,7 @@ export type Special =
   | "wakeup"
   | "explode"
   | "pump"
+  | "rumble"
 
 /** How long each one-shot special runs, in ms. Must match figure.css. */
 export const SPECIAL_MS: Record<Special, number> = {
@@ -101,6 +109,7 @@ export const SPECIAL_MS: Record<Special, number> = {
   wakeup: 1600,
   explode: 1900,
   pump: 1800,
+  rumble: 2000,
 }
 
 export function isSpecial(move: Move): move is Special {

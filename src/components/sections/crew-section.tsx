@@ -8,10 +8,72 @@ import { StickFigure } from "@/components/crew/stick-figure"
 import type { Special } from "@/components/crew/types"
 import { Button } from "@/components/ui/button"
 
+/** A boulder that cracks on the first stomp and shatters on the second. */
+function Rubble() {
+  return (
+    <span aria-hidden="true" className="rubble">
+      <svg viewBox="0 0 60 46" overflow="visible">
+        <g className="rubble-rock">
+          <path
+            className="rubble-body"
+            d="M6 44 L2 30 L10 14 L24 6 L40 8 L52 18 L58 34 L56 44 Z"
+          />
+          <path
+            className="rubble-crack"
+            d="M31 8 L26 19 L33 25 L27 35 L30 44"
+          />
+        </g>
+        <g className="rubble-bits">
+          <path
+            style={
+              {
+                "--dx": "-26px",
+                "--dy": "-30px",
+                "--spin": "-110deg",
+              } as CSSProperties
+            }
+            d="M2 30 L10 14 L24 6 L26 19 L16 30 Z"
+          />
+          <path
+            style={
+              {
+                "--dx": "22px",
+                "--dy": "-36px",
+                "--spin": "130deg",
+              } as CSSProperties
+            }
+            d="M24 6 L40 8 L52 18 L40 26 L33 25 L26 19 Z"
+          />
+          <path
+            style={
+              {
+                "--dx": "-30px",
+                "--dy": "-6px",
+                "--spin": "-50deg",
+              } as CSSProperties
+            }
+            d="M6 44 L2 30 L16 30 L26 19 L33 25 L27 35 L30 44 Z"
+          />
+          <path
+            style={
+              {
+                "--dx": "30px",
+                "--dy": "-10px",
+                "--spin": "70deg",
+              } as CSSProperties
+            }
+            d="M30 44 L27 35 L33 25 L40 26 L52 18 L58 34 L56 44 Z"
+          />
+        </g>
+      </svg>
+    </span>
+  )
+}
+
 /** Little flourishes drawn around each character's stage. */
 function StageExtras({ id, active }: { id: string; active: Special | null }) {
   if (active) {
-    return null
+    return active === "rumble" ? <Rubble /> : null
   }
   switch (id) {
     case "dash":
@@ -48,6 +110,14 @@ function StageExtras({ id, active }: { id: string; active: Special | null }) {
           <span />
         </span>
       )
+    case "talker":
+      return (
+        <span aria-hidden="true" className="yap">
+          <span>blah blah</span>
+          <span>so anyway...</span>
+          <span>did I mention?</span>
+        </span>
+      )
     case "twirl":
       return (
         <span aria-hidden="true" className="notes">
@@ -78,9 +148,15 @@ function CrewCard({ member, index }: { member: CrewMember; index: number }) {
       className="crew-card"
       style={{ "--c": member.color, "--i": index } as CSSProperties}
     >
+      {member.isNew && (
+        <span aria-hidden="true" className="crew-new">
+          New!
+        </span>
+      )}
       <div
         className="crew-stage @container"
         data-shake={active === "superjump" || undefined}
+        data-rumble={active === "rumble" || undefined}
         onClick={trigger}
       >
         <div className="crew-ground" />
@@ -129,10 +205,10 @@ export function CrewSection() {
         Meet the <mark>crew</mark>
       </h2>
       <p className="mt-3 max-w-xl text-lg text-muted-foreground">
-        Eight circles on sticks, each with a lot going on. Click a stage to see
+        Nine circles on sticks, each with a lot going on. Click a stage to see
         their special move.
       </p>
-      <div className="mt-12 grid gap-7 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-12 grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
         {CREW.map((member, i) => (
           <CrewCard key={member.id} member={member} index={i} />
         ))}

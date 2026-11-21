@@ -6,10 +6,13 @@ import {
   type ReactNode,
 } from "react"
 
+import { SealLogo } from "@/components/brand/seal-logo"
+import { YouTubeSticker } from "@/components/brand/youtube"
 import { CrewActor, lookOf } from "@/components/crew/crew-actor"
 import { crewMember, PALETTE } from "@/components/crew/crew"
 import { StickFigure } from "@/components/crew/stick-figure"
 import { Button } from "@/components/ui/button"
+import { siteConfig } from "@/config/site"
 import { cn } from "@/lib/utils"
 
 const TITLE = "STICK CREW"
@@ -313,7 +316,7 @@ export function Hero() {
       <Doodles />
 
       <div className="relative mx-auto w-full max-w-6xl px-4 pt-16 sm:pt-24">
-        <p className="hero-kicker">Est. in the margins</p>
+        <p className="hero-kicker">An entertainment company</p>
 
         <h1 className="hero-title">
           <span className="sr-only">Stick Crew</span>
@@ -362,23 +365,37 @@ export function Hero() {
           />
         </svg>
 
-        <p className="mt-8 max-w-xl text-lg text-pretty text-muted-foreground sm:text-xl">
-          Eight doodles who climbed out of the margins and refused to go back.
-          They dance, they flip, they fall apart. Mostly they fall apart.
-        </p>
+        <div className="mt-8 grid items-center gap-10 md:grid-cols-[minmax(0,1fr)_auto] md:gap-12">
+          <div>
+            <p className="max-w-xl text-xl font-semibold text-pretty sm:text-2xl">
+              {siteConfig.mission}
+            </p>
+            <p className="mt-4 max-w-xl text-lg text-pretty text-muted-foreground">
+              Meet nine doodles who climbed out of the margins and refused to go
+              back. They dance, they flip, they fall apart. Mostly they fall
+              apart.
+            </p>
 
-        <div className="mt-8 flex flex-wrap gap-3">
-          <Button size="lg" className="h-11 px-5 text-base" asChild>
-            <a href="#crew">Meet the crew</a>
-          </Button>
-          <Button
-            size="lg"
-            variant="outline"
-            className="h-11 px-5 text-base"
-            asChild
-          >
-            <a href="#dance">Hit the dance floor</a>
-          </Button>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Button size="lg" className="h-11 px-5 text-base" asChild>
+                <a href="#crew">Meet the crew</a>
+              </Button>
+              <Button
+                size="lg"
+                variant="outline"
+                className="h-11 px-5 text-base"
+                asChild
+              >
+                <a href="#play">Play Speedy Run</a>
+              </Button>
+            </div>
+          </div>
+
+          {/* The logo area: the seal, plus a separate link to the channel. */}
+          <div className="flex flex-col items-center gap-5">
+            <SealLogo className="w-56 sm:w-64" />
+            <YouTubeSticker />
+          </div>
         </div>
       </div>
 

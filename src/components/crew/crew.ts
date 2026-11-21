@@ -13,6 +13,8 @@ export type CrewMember = {
   idle: Move
   special: Special
   specialLabel: string
+  /** Just joined: gets a "New!" sticker on their card. */
+  isNew?: boolean
 }
 
 export const CREW: CrewMember[] = [
@@ -113,6 +115,21 @@ export const CREW: CrewMember[] = [
     idle: "curl",
     special: "pump",
     specialLabel: "Pump up",
+  },
+  {
+    // The name has not been picked yet. Swap it in here when it has.
+    id: "talker",
+    name: "???",
+    role: "The Talker",
+    bio: "The newest member of the crew. Still has no name, mostly because nobody else can get a word in. Can rumble the ground and break just about anything.",
+    color: "oklch(0.62 0.13 190)",
+    face: "talk",
+    accessories: [],
+    holding: { left: "mic" },
+    idle: "talk",
+    special: "rumble",
+    specialLabel: "Rumble",
+    isNew: true,
   },
 ]
 

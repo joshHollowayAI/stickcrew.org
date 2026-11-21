@@ -21,6 +21,8 @@ const MARCHERS: Marcher[] = [
   { kind: "crew", id: "snooze", move: "sleepwalk", profile: true },
   { kind: "crew", id: "sticky", move: "walk", profile: true },
   { kind: "crew", id: "flex", move: "walk", profile: true },
+  // Talking the whole way, naturally.
+  { kind: "crew", id: "talker", move: "talk" },
 ]
 
 const MARQUEE = "STICK CREW ✶ DOODLES WITH ATTITUDE ✶ NO BONES ABOUT IT ✶ "
