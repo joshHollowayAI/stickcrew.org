@@ -43,5 +43,9 @@ animation lives in `src/styles/site.css`.
   The company name, mission line and YouTube channel live in `src/config/site.ts`.
 - Speedy Run, the runner game, is `src/components/game/speedy-run.tsx`. Its
   tuning numbers (gravity, jump, speeds, gaps) are constants at the top.
+- The favicon is `public/favicon.svg`. The link preview image (what Messages
+  and social sites show) is drawn in `scripts/social/og-image.html`. After
+  changing either, run `sh scripts/social/render.sh` to redraw
+  `og-image.png`, `apple-touch-icon.png` and `favicon.ico` (needs Chrome).
 - Ambient loops stop for visitors with reduced motion turned on; moves they
   trigger themselves still play.

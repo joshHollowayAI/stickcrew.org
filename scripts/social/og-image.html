@@ -1,0 +1,305 @@
+<!doctype html>
+<!--
+  The link preview image (public/og-image.png), shown when stickcrew.org is
+  pasted into Messages, Slack, social posts and so on. Rendered at 1200x630
+  by scripts/social/render.sh.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      @font-face {
+        font-family: "Geist";
+        src: url("../../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2")
+          format("woff2");
+        font-weight: 100 900;
+      }
+
+      :root {
+        --ink: #171717;
+        --paper: #ffffff;
+        --gold: oklch(0.86 0.17 90);
+        --red: oklch(0.63 0.23 25);
+        --orange: oklch(0.74 0.17 70);
+        --green: oklch(0.66 0.19 145);
+        --blue: oklch(0.62 0.18 245);
+        --purple: oklch(0.58 0.24 300);
+        --pink: oklch(0.65 0.24 350);
+        --teal: oklch(0.7 0.14 190);
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+
+      html,
+      body {
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+      }
+
+      body {
+        position: relative;
+        font-family: "Geist", sans-serif;
+        color: var(--ink);
+        background-color: var(--paper);
+        background-image:
+          linear-gradient(oklch(0.145 0 0 / 6%) 1px, transparent 1px),
+          linear-gradient(90deg, oklch(0.145 0 0 / 6%) 1px, transparent 1px);
+        background-size: 28px 28px;
+      }
+
+      .copy {
+        position: absolute;
+        top: 62px;
+        left: 72px;
+        width: 660px;
+      }
+
+      .kicker {
+        display: inline-block;
+        padding: 9px 20px;
+        border: 3px solid var(--ink);
+        border-radius: 999px;
+        background: var(--paper);
+        font-size: 19px;
+        font-weight: 800;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        rotate: -2deg;
+      }
+
+      .title {
+        margin-top: 26px;
+        font-size: 158px;
+        font-weight: 900;
+        line-height: 0.86;
+        letter-spacing: -0.05em;
+      }
+      .title span {
+        display: inline-block;
+        text-shadow: 0.045em 0.045em 0 var(--c);
+      }
+
+      .squiggle {
+        display: block;
+        width: 560px;
+        height: 22px;
+        margin-top: 14px;
+        fill: none;
+        stroke: var(--pink);
+        stroke-width: 6;
+        stroke-linecap: round;
+      }
+
+      .company {
+        margin-top: 18px;
+        font-size: 34px;
+        font-weight: 900;
+        letter-spacing: 0.24em;
+      }
+
+      .tagline {
+        margin-top: 14px;
+        font-size: 27px;
+        font-weight: 600;
+        line-height: 1.3;
+        color: oklch(0.42 0 0);
+      }
+
+      .stage {
+        position: absolute;
+        right: 70px;
+        bottom: 48px;
+        width: 400px;
+        height: 540px;
+      }
+
+      .ground {
+        position: absolute;
+        right: -20px;
+        bottom: 0;
+        left: -20px;
+        border-top: 5px solid var(--ink);
+      }
+
+      .sticky {
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        width: 330px;
+        translate: -50% 0;
+        overflow: visible;
+      }
+      .sticky .line {
+        fill: none;
+        stroke: var(--ink);
+        stroke-width: 5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .sticky .skull {
+        fill: var(--paper);
+      }
+      .sticky .face {
+        fill: var(--ink);
+      }
+      .sticky .crown {
+        fill: var(--gold);
+        stroke: var(--ink);
+        stroke-width: 2.2;
+        stroke-linejoin: round;
+      }
+      .sticky .shadow {
+        fill: var(--ink);
+        opacity: 0.14;
+      }
+      .sticky .glint {
+        fill: oklch(0.98 0.03 95);
+        stroke: var(--ink);
+        stroke-width: 1;
+        stroke-linejoin: round;
+      }
+
+      .bit {
+        position: absolute;
+        width: 18px;
+        height: 18px;
+        border-radius: 3px;
+        background: var(--c);
+        rotate: var(--r);
+      }
+      .bit.round {
+        border-radius: 50%;
+      }
+      .bit.long {
+        width: 30px;
+        height: 8px;
+      }
+
+      .doodle {
+        position: absolute;
+        fill: none;
+        stroke: var(--c);
+        stroke-width: 3.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+    </style>
+  </head>
+  <body>
+    <svg
+      class="doodle"
+      style="--c: var(--orange); left: 1086px; top: 36px; width: 56px"
+      viewBox="0 0 40 40"
+    >
+      <path
+        d="M20 3 L24.5 15 L37 15.5 L27 23.5 L30.5 36 L20 28.5 L9.5 36 L13 23.5 L3 15.5 L15.5 15 Z"
+      />
+    </svg>
+    <svg
+      class="doodle"
+      style="--c: var(--purple); left: 704px; top: 70px; width: 58px"
+      viewBox="0 0 40 40"
+    >
+      <path
+        d="M20 20 c0 -3 4 -3 4 0 c0 5 -8 5 -8 0 c0 -8 12 -8 12 0 c0 11 -16 11 -16 0 c0 -14 20 -14 20 0"
+      />
+    </svg>
+    <svg
+      class="doodle"
+      style="--c: var(--teal); left: 690px; top: 470px; width: 44px"
+      viewBox="0 0 40 40"
+    >
+      <path d="M20 4 V36 M4 20 H36 M9 9 L31 31 M31 9 L9 31" />
+    </svg>
+
+    <div class="copy">
+      <p class="kicker">An entertainment company · Est. 2026</p>
+      <h1 class="title">
+        <span style="--c: var(--red)">S</span
+        ><span style="--c: var(--orange)">T</span
+        ><span style="--c: var(--green)">I</span
+        ><span style="--c: var(--blue)">C</span
+        ><span style="--c: var(--purple)">K</span><br /><span
+          style="--c: var(--teal)"
+          >C</span
+        ><span style="--c: var(--pink)">R</span
+        ><span style="--c: var(--red)">E</span
+        ><span style="--c: var(--orange)">W</span>
+      </h1>
+      <svg class="squiggle" viewBox="0 0 600 24" preserveAspectRatio="none">
+        <path
+          d="M4 14 Q40 2 80 12 T160 12 T240 12 T320 12 T400 12 T480 12 T560 12 T596 10"
+        />
+      </svg>
+      <p class="company">ENTERTAINMENT</p>
+      <p class="tagline">
+        We create stories, empower imagination,<br />and let you create them.
+      </p>
+    </div>
+
+    <div class="stage">
+      <span
+        class="bit"
+        style="--c: var(--red); --r: 20deg; left: 30px; top: 60px"
+      ></span>
+      <span
+        class="bit round"
+        style="--c: var(--blue); left: 330px; top: 30px"
+      ></span>
+      <span
+        class="bit long"
+        style="--c: var(--green); --r: -30deg; left: 360px; top: 170px"
+      ></span>
+      <span
+        class="bit long"
+        style="--c: var(--purple); --r: 40deg; left: 6px; top: 200px"
+      ></span>
+      <span
+        class="bit"
+        style="--c: var(--orange); --r: -15deg; left: 120px; top: 6px"
+      ></span>
+      <span
+        class="bit round"
+        style="--c: var(--pink); left: 300px; top: 250px"
+      ></span>
+      <span
+        class="bit"
+        style="--c: var(--teal); --r: 35deg; left: 380px; top: 300px"
+      ></span>
+      <span
+        class="bit round"
+        style="--c: var(--orange); left: 0; top: 330px"
+      ></span>
+
+      <!-- Sticky in the logo's "beam" pose: facing you, arms up, grinning. -->
+      <svg class="sticky" viewBox="0 -16 100 152">
+        <ellipse class="shadow" cx="50" cy="133" rx="19" ry="3.2" />
+        <g class="line">
+          <line x1="50" y1="35" x2="50" y2="82" />
+          <polyline points="50,42 36.6,27.1 30.4,10.2" />
+          <polyline points="50,42 63.4,27.1 69.6,10.2" />
+          <polyline points="50,82 47.1,105.8 45,129.7" />
+          <polyline points="50,82 52.9,105.8 55,129.7" />
+          <circle class="skull" cx="50" cy="22" r="11" />
+        </g>
+        <circle class="face" cx="45.5" cy="21" r="1.9" />
+        <circle class="face" cx="54.5" cy="21" r="1.9" />
+        <path class="face" d="M44.5 25.3 Q50 33 55.5 25.3 Z" />
+        <path
+          class="crown"
+          d="M40.5 10 L38.5 -1 L45 4.5 L50 -3.5 L55 4.5 L61.5 -1 L59.5 10 Z"
+          transform="rotate(-8 50 10) translate(50 10) scale(1.45) translate(-50 -10)"
+        />
+        <path
+          class="glint"
+          d="M73 25 l1.4 4 l4 1.4 l-4 1.4 l-1.4 4 l-1.4 -4 l-4 -1.4 l4 -1.4 Z"
+        />
+      </svg>
+      <div class="ground"></div>
+    </div>
+  </body>
+</html>

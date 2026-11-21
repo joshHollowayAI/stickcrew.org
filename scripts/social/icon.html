@@ -1,0 +1,31 @@
+<!doctype html>
+<!-- public/favicon.svg filling the window. render.sh screenshots it at each icon size. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+      }
+      /* iOS draws its own rounded corners, so the touch icon is a full square. */
+      .solid {
+        background: #171717;
+      }
+      img {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+    </style>
+  </head>
+  <body>
+    <img src="../../public/favicon.svg" alt="" />
+    <script>
+      if (location.hash === "#solid") document.body.className = "solid"
+    </script>
+  </body>
+</html>
