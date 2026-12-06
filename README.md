@@ -11,6 +11,31 @@ npm run build     # typecheck and build the static site into dist/
 npm run preview   # serve the built site locally
 ```
 
+## Working together and going live
+
+The code lives in two GitHub repos:
+
+- **[the-hhs-org/stickcrew.org](https://github.com/the-hhs-org/stickcrew.org)**
+  (private) is where everyone works. Clone it, commit, and push to it.
+- **[joshHollowayAI/stickcrew.org](https://github.com/joshHollowayAI/stickcrew.org)**
+  (public) is connected to Vercel. Whatever lands on its `main` goes live on
+  www.stickcrew.org. Only Josh pushes here.
+
+Josh's copy has both as remotes, `origin` (shared) and `deploy` (Vercel). To
+put the latest shared work live:
+
+```sh
+npm run deploy    # bring in origin/main, build, push to origin, push to deploy
+```
+
+It stops without pushing anything if the build fails or if the local `main`
+has drifted from the shared one. The Vercel repo has to stay public: on
+Vercel's free plan, private repos only deploy commits written by the account
+owner.
+
+The `old-placeholder` branch on the shared repo keeps the placeholder page
+that sat there before the real site moved in.
+
 ## Adding shadcn components
 
 ```sh
