@@ -186,7 +186,9 @@ body {
 }
 @keyframes letter-drop {
   0% {
-    transform: translateY(-1.5em) rotate(calc((var(--i) - 4.5) * 9deg));
+    /* --mid is the middle letter's index, so the letters fan out around it. */
+    transform: translateY(-1.5em)
+      rotate(calc((var(--i) - var(--mid, 4.5)) * 9deg));
     opacity: 0;
   }
   40% {
@@ -284,6 +286,16 @@ body {
   }
 }
 
+/*
+ * The Films page title: five letters, so it can be much bigger. FILMS is
+ * about 3em wide with its shadow, so on phones it fills the width.
+ */
+.films-title {
+  --mid: 2;
+  margin-top: 2.5rem;
+  font-size: clamp(5rem, calc((100vw - 2rem) / 3.2), 15rem);
+}
+
 .doodle {
   position: absolute;
   overflow: visible;
@@ -293,8 +305,7 @@ body {
   stroke-width: 2.6;
   stroke-linecap: round;
   stroke-linejoin: round;
-  animation: doodle-drift var(--dur) ease-in-out var(--delay) infinite
-    alternate;
+  animation: doodle-drift var(--dur) ease-in-out var(--delay) infinite alternate;
 }
 @keyframes doodle-drift {
   from {

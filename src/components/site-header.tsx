@@ -7,7 +7,7 @@ import { ModeToggle } from "@/components/mode-toggle"
 import { ScrollRunner } from "@/components/scroll-runner"
 import { Button } from "@/components/ui/button"
 import { siteConfig } from "@/config/site"
-import { cn } from "@/lib/utils"
+import { cn, isCurrentPage } from "@/lib/utils"
 
 export function SiteHeader() {
   const sticky = crewMember("sticky")
@@ -17,7 +17,7 @@ export function SiteHeader() {
     <header className="sticky top-0 z-50 border-b-2 border-foreground bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="mx-auto flex h-14 w-full max-w-6xl items-center gap-2 px-4">
         <a
-          href="#top"
+          href="/#top"
           className="mr-auto flex shrink-0 items-center gap-2 text-lg font-black tracking-tight whitespace-nowrap"
           onPointerEnter={() => play("backflip")}
         >
@@ -30,20 +30,27 @@ export function SiteHeader() {
           {siteConfig.name}
         </a>
         <nav aria-label="Main" className="flex items-center gap-0.5">
-          {siteConfig.navLinks.map((link) => (
-            <Button
-              key={link.href}
-              variant="ghost"
-              size="sm"
-              className={cn(
-                "px-2 text-muted-foreground hover:text-foreground",
-                link.compact && "hidden sm:inline-flex"
-              )}
-              asChild
-            >
-              <a href={link.href}>{link.label}</a>
-            </Button>
-          ))}
+          {siteConfig.navLinks.map((link) => {
+            const current = isCurrentPage(link.href)
+            return (
+              <Button
+                key={link.href}
+                variant="ghost"
+                size="sm"
+                className={cn(
+                  "px-2 text-muted-foreground hover:text-foreground",
+                  current &&
+                    "text-foreground underline decoration-2 underline-offset-4",
+                  link.compact && "hidden sm:inline-flex"
+                )}
+                asChild
+              >
+                <a href={link.href} aria-current={current ? "page" : undefined}>
+                  {link.label}
+                </a>
+              </Button>
+            )
+          })}
         </nav>
         <YouTubeIconLink className="hidden sm:inline-flex" />
         <ModeToggle />

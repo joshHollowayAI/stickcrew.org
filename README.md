@@ -19,6 +19,21 @@ npx shadcn@latest add <component>
 
 Components land in `src/components/ui/`. Nav and footer links live in `src/config/site.ts`.
 
+## Pages
+
+Each page is its own HTML file with a small entry script:
+
+| Page  | URL       | HTML               | Entry           | Content               |
+| ----- | --------- | ------------------ | --------------- | --------------------- |
+| Home  | `/`       | `index.html`       | `src/main.tsx`  | `src/App.tsx`         |
+| Films | `/films/` | `films/index.html` | `src/films.tsx` | `src/pages/films.tsx` |
+
+To add a page, copy the Films files, list the new HTML file under
+`build.rolldownOptions.input` in `vite.config.ts`, and add it to `navLinks`.
+Every page wraps its content in `SiteLayout` (header, footer, scroll effects).
+Links from one page to a section of the home page start with a slash
+(`/#crew`).
+
 ## The stick figures
 
 Every character is one articulated SVG rig (`src/components/crew/stick-figure.tsx`).
@@ -36,7 +51,7 @@ animation lives in `src/styles/site.css`.
   makes the browser restyle every part of every figure on every frame, which
   ran Chrome out of memory once a few dozen figures were on the page. You
   write moves the plain way and never see the split. That is also why
-  `figure.css` is imported from `main.tsx` rather than `index.css`, where
+  `figure.css` is imported from `render-page.tsx` rather than `index.css`, where
   Tailwind would inline it before the plugin ran.
 - Add or change a crew member: `src/components/crew/crew.ts`.
 - The logo (the seal with Sticky in the middle) is `src/components/brand/seal-logo.tsx`.

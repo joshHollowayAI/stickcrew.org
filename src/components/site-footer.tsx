@@ -43,7 +43,7 @@ export function SiteFooter() {
             </a>
           ))}
           <a
-            href="#ai-policy"
+            href="/#ai-policy"
             className="transition-colors hover:text-foreground"
           >
             AI policy

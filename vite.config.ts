@@ -13,4 +13,13 @@ export default defineConfig({
       "@": resolve(import.meta.dirname, "./src"),
     },
   },
+  // One HTML file per page. Each loads its own entry in src/.
+  build: {
+    rolldownOptions: {
+      input: {
+        main: resolve(import.meta.dirname, "index.html"),
+        films: resolve(import.meta.dirname, "films/index.html"),
+      },
+    },
+  },
 })

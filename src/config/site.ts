@@ -10,12 +10,14 @@ export const siteConfig = {
     url: "https://www.youtube.com/@StickCrewEntertanment",
   },
   // The site name in the header already links home, so no "Home" entry here.
+  // Section links start with "/" so they still work from the other pages.
   // compact: hidden in the header on narrow screens to make room.
   navLinks: [
-    { label: "Crew", href: "#crew" },
-    { label: "Play", href: "#play" },
-    { label: "Dance", href: "#dance", compact: true },
-    { label: "Scenes", href: "#scenes", compact: true },
-    { label: "About", href: "#about" },
+    { label: "Films", href: "/films/" },
+    { label: "Crew", href: "/#crew" },
+    { label: "Play", href: "/#play", compact: true },
+    { label: "Dance", href: "/#dance", compact: true },
+    { label: "Scenes", href: "/#scenes", compact: true },
+    { label: "About", href: "/#about" },
   ],
 }
